@@ -1,41 +1,36 @@
 package pe.edu.utp.incidentes;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.swing.SwingUtilities;
-import pe.edu.utp.incidentes.modelo.Cliente;
-import pe.edu.utp.incidentes.modelo.Especialidad;
-import pe.edu.utp.incidentes.modelo.Persona;
-import pe.edu.utp.incidentes.modelo.Rol;
-import pe.edu.utp.incidentes.modelo.TecnicoSoporte;
-import pe.edu.utp.incidentes.modelo.TipoCliente;
+
 import pe.edu.utp.incidentes.vista.Login;
+
+import javax.swing.JOptionPane;
+import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
  * Punto de entrada del sistema. Carga el personal y muestra el login
- * @author Julian
+ *
+ * @author Julian y Angela
  */
 public class SistemaIncidenteTI {
 
-    // Datos de prueba. TODO: reemplazar por la carga desde personal.xml
-    private static List<Persona> cargarPersonal() {
-        List<Persona> lista = new ArrayList<>();
-        lista.add(new Cliente("P001", "Angela Cano", "Angel", "1234",
-                "atorres@utp.edu.pe", TipoCliente.ESTUDIANTE));
-        lista.add(new TecnicoSoporte("T001", "Julian Velasquez", "Julian", "120703",
-                "lquispe@utp.edu.pe", Especialidad.HARDWARE));
-        lista.add(new Persona("A001", "Administrador General", "admin", "admin123",
-                "admin@utp.edu.pe", Rol.ADMIN));
-        return lista;
-    }
-
     public static void main(String[] args) {
-        List<Persona> personal = cargarPersonal();
-        // Mostrar el login de forma segura en el hilo de Swing
+
         SwingUtilities.invokeLater(() -> {
-            Login ventanaLogin = new Login(personal);
-            ventanaLogin.setLocationRelativeTo(null); // centra la ventana
-            ventanaLogin.setVisible(true);
+            try {
+                // Crear el gestor del sistema
+                GestorSistema gestor = new GestorSistema();
+                // Cargar información desde XML
+                gestor.iniciar();
+
+                // Abrir Login enviándole el gestor
+                Login login = new Login(gestor);
+                login.setLocationRelativeTo(null);
+                login.setVisible(true);
+
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog( null, "Error al iniciar el sistema: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
         });
     }
 }

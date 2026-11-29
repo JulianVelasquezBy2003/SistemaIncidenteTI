@@ -68,153 +68,188 @@ public class FormUsuarios extends javax.swing.JFrame {
 
         pnlFondo.setBackground(new java.awt.Color(204, 217, 230));
         pnlFondo.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-        pnlEncabezado.setBackground(new java.awt.Color(0, 25, 62));
+
+        pnlEncabezado.setBackground(new java.awt.Color(38, 49, 68));
         pnlEncabezado.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
         lblTitulo.setFont(new java.awt.Font("Dialog", 1, 22)); // NOI18N
-        lblTitulo.setForeground(new java.awt.Color(255, 255, 255));
+        lblTitulo.setForeground(new java.awt.Color(223, 228, 238));
         lblTitulo.setText("USUARIOS Y PERSONAL TÉCNICO");
         pnlEncabezado.add(lblTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 8, 700, 40));
+
         pnlFondo.add(pnlEncabezado, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 900, 55));
+
         pnlDatos.setBackground(new java.awt.Color(233, 239, 245));
-        pnlDatos.setBorder(javax.swing.BorderFactory.createTitledBorder("Datos del usuario"));
+        pnlDatos.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
         pnlDatos.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-        lblId.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblId.setForeground(new java.awt.Color(1, 62, 103));
+
+        lblId.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblId.setForeground(new java.awt.Color(38, 49, 68));
         lblId.setText("ID");
-        pnlDatos.add(lblId, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 28, 110, 20));
-        txtId.setBackground(new java.awt.Color(225, 240, 242));
+        pnlDatos.add(lblId, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 110, 30));
+
+        txtId.setBackground(new java.awt.Color(223, 228, 238));
         txtId.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtId.setForeground(new java.awt.Color(11, 19, 32));
-        pnlDatos.add(txtId, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 25, 285, 26));
-        lblRol.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblRol.setForeground(new java.awt.Color(1, 62, 103));
+        txtId.setForeground(new java.awt.Color(223, 228, 238));
+        pnlDatos.add(txtId, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 10, 260, 26));
+
+        lblRol.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblRol.setForeground(new java.awt.Color(38, 49, 68));
         lblRol.setText("Rol");
-        pnlDatos.add(lblRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 28, 105, 20));
-        cmbRol.setBackground(new java.awt.Color(225, 240, 242));
+        pnlDatos.add(lblRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 20, 105, 30));
+
+        cmbRol.setBackground(new java.awt.Color(223, 228, 238));
         cmbRol.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        cmbRol.setForeground(new java.awt.Color(11, 19, 32));
+        cmbRol.setForeground(new java.awt.Color(223, 228, 238));
         cmbRol.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "SOLICITANTE", "TECNICO", "ADMIN" }));
         cmbRol.addActionListener(this::cmbRolActionPerformed);
-        pnlDatos.add(cmbRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 25, 300, 26));
-        lblNombre.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblNombre.setForeground(new java.awt.Color(1, 62, 103));
+        pnlDatos.add(cmbRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 20, 290, 26));
+
+        lblNombre.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblNombre.setForeground(new java.awt.Color(38, 49, 68));
         lblNombre.setText("Nombre completo");
-        pnlDatos.add(lblNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 63, 110, 20));
-        txtNombre.setBackground(new java.awt.Color(225, 240, 242));
+        pnlDatos.add(lblNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, 130, 30));
+
+        txtNombre.setBackground(new java.awt.Color(223, 228, 238));
         txtNombre.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtNombre.setForeground(new java.awt.Color(11, 19, 32));
-        pnlDatos.add(txtNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 60, 285, 26));
-        lblTipoCliente.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblTipoCliente.setForeground(new java.awt.Color(1, 62, 103));
+        txtNombre.setForeground(new java.awt.Color(223, 228, 238));
+        pnlDatos.add(txtNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 50, 260, 26));
+
+        lblTipoCliente.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblTipoCliente.setForeground(new java.awt.Color(38, 49, 68));
         lblTipoCliente.setText("Tipo de cliente");
-        pnlDatos.add(lblTipoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 63, 105, 20));
-        cmbTipoCliente.setBackground(new java.awt.Color(225, 240, 242));
+        pnlDatos.add(lblTipoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 63, 105, 30));
+
+        cmbTipoCliente.setBackground(new java.awt.Color(223, 228, 238));
         cmbTipoCliente.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        cmbTipoCliente.setForeground(new java.awt.Color(11, 19, 32));
+        cmbTipoCliente.setForeground(new java.awt.Color(223, 228, 238));
         cmbTipoCliente.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ESTUDIANTE", "DOCENTE", "ADMINISTRATIVO" }));
-        pnlDatos.add(cmbTipoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 60, 300, 26));
-        lblUsuario.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblUsuario.setForeground(new java.awt.Color(1, 62, 103));
+        pnlDatos.add(cmbTipoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 60, 290, 26));
+
+        lblUsuario.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblUsuario.setForeground(new java.awt.Color(38, 49, 68));
         lblUsuario.setText("Usuario");
-        pnlDatos.add(lblUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 98, 110, 20));
-        txtUsuario.setBackground(new java.awt.Color(225, 240, 242));
+        pnlDatos.add(lblUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 90, 110, 30));
+
+        txtUsuario.setBackground(new java.awt.Color(223, 228, 238));
         txtUsuario.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtUsuario.setForeground(new java.awt.Color(11, 19, 32));
-        pnlDatos.add(txtUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 95, 285, 26));
-        lblEspecialidad.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblEspecialidad.setForeground(new java.awt.Color(1, 62, 103));
+        txtUsuario.setForeground(new java.awt.Color(223, 228, 238));
+        pnlDatos.add(txtUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 90, 260, 26));
+
+        lblEspecialidad.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblEspecialidad.setForeground(new java.awt.Color(38, 49, 68));
         lblEspecialidad.setText("Especialidad");
-        pnlDatos.add(lblEspecialidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 98, 105, 20));
-        cmbEspecialidad.setBackground(new java.awt.Color(225, 240, 242));
+        pnlDatos.add(lblEspecialidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 110, 105, 30));
+
+        cmbEspecialidad.setBackground(new java.awt.Color(223, 228, 238));
         cmbEspecialidad.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        cmbEspecialidad.setForeground(new java.awt.Color(11, 19, 32));
+        cmbEspecialidad.setForeground(new java.awt.Color(223, 228, 238));
         cmbEspecialidad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "HARDWARE_REDES", "SERVICIOS", "CAMBIOS" }));
-        pnlDatos.add(cmbEspecialidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 95, 300, 26));
-        lblContrasena.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblContrasena.setForeground(new java.awt.Color(1, 62, 103));
+        pnlDatos.add(cmbEspecialidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 110, 290, 26));
+
+        lblContrasena.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblContrasena.setForeground(new java.awt.Color(38, 49, 68));
         lblContrasena.setText("Contraseña");
-        pnlDatos.add(lblContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 133, 110, 20));
-        pwdContrasena.setBackground(new java.awt.Color(225, 240, 242));
+        pnlDatos.add(lblContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, 110, 30));
+
+        pwdContrasena.setBackground(new java.awt.Color(223, 228, 238));
         pwdContrasena.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        pwdContrasena.setForeground(new java.awt.Color(11, 19, 32));
-        pnlDatos.add(pwdContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 130, 285, 26));
-        lblCarga.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblCarga.setForeground(new java.awt.Color(1, 62, 103));
+        pwdContrasena.setForeground(new java.awt.Color(223, 228, 238));
+        pnlDatos.add(pwdContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 130, 260, 26));
+
+        lblCarga.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblCarga.setForeground(new java.awt.Color(38, 49, 68));
         lblCarga.setText("Carga actual");
-        pnlDatos.add(lblCarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 133, 105, 20));
-        txtCarga.setBackground(new java.awt.Color(200, 210, 218));
-        txtCarga.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtCarga.setForeground(new java.awt.Color(11, 19, 32));
+        pnlDatos.add(lblCarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 150, 105, 30));
+
         txtCarga.setEditable(false);
+        txtCarga.setBackground(new java.awt.Color(223, 228, 238));
+        txtCarga.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
+        txtCarga.setForeground(new java.awt.Color(223, 228, 238));
         txtCarga.setText("0");
         txtCarga.setToolTipText("Tickets activos asignados (solo técnicos)");
-        pnlDatos.add(txtCarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 130, 300, 26));
-        lblCorreo.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        lblCorreo.setForeground(new java.awt.Color(1, 62, 103));
+        pnlDatos.add(txtCarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 150, 290, 26));
+
+        lblCorreo.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblCorreo.setForeground(new java.awt.Color(38, 49, 68));
         lblCorreo.setText("Correo");
-        pnlDatos.add(lblCorreo, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 168, 110, 20));
-        txtCorreo.setBackground(new java.awt.Color(225, 240, 242));
+        pnlDatos.add(lblCorreo, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 170, 110, 30));
+
+        txtCorreo.setBackground(new java.awt.Color(223, 228, 238));
         txtCorreo.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtCorreo.setForeground(new java.awt.Color(11, 19, 32));
-        pnlDatos.add(txtCorreo, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 165, 285, 26));
+        txtCorreo.setForeground(new java.awt.Color(223, 228, 238));
+        pnlDatos.add(txtCorreo, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 170, 260, 26));
+
         pnlFondo.add(pnlDatos, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 65, 870, 215));
-        btnRegistrar.setBackground(new java.awt.Color(0, 25, 62));
-        btnRegistrar.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        btnRegistrar.setForeground(new java.awt.Color(1, 186, 190));
+
+        btnRegistrar.setBackground(new java.awt.Color(36, 41, 46));
+        btnRegistrar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnRegistrar.setForeground(new java.awt.Color(193, 204, 222));
         btnRegistrar.setText("Registrar");
         btnRegistrar.setToolTipText("Registrar un nuevo usuario");
         btnRegistrar.addActionListener(this::btnRegistrarActionPerformed);
         pnlFondo.add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 290, 102, 34));
-        btnModificar.setBackground(new java.awt.Color(0, 25, 62));
-        btnModificar.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        btnModificar.setForeground(new java.awt.Color(1, 186, 190));
+
+        btnModificar.setBackground(new java.awt.Color(36, 41, 46));
+        btnModificar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnModificar.setForeground(new java.awt.Color(193, 204, 222));
         btnModificar.setText("Modificar");
         btnModificar.setToolTipText("Guardar los cambios del usuario seleccionado");
         btnModificar.addActionListener(this::btnModificarActionPerformed);
         pnlFondo.add(btnModificar, new org.netbeans.lib.awtextra.AbsoluteConstraints(127, 290, 102, 34));
-        btnEliminar.setBackground(new java.awt.Color(150, 35, 35));
-        btnEliminar.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        btnEliminar.setForeground(new java.awt.Color(255, 255, 255));
+
+        btnEliminar.setBackground(new java.awt.Color(108, 128, 150));
+        btnEliminar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnEliminar.setForeground(new java.awt.Color(223, 228, 238));
         btnEliminar.setText("Eliminar");
         btnEliminar.setToolTipText("Eliminar el usuario seleccionado");
         btnEliminar.addActionListener(this::btnEliminarActionPerformed);
         pnlFondo.add(btnEliminar, new org.netbeans.lib.awtextra.AbsoluteConstraints(239, 290, 94, 34));
-        btnLimpiar.setBackground(new java.awt.Color(75, 117, 145));
-        btnLimpiar.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        btnLimpiar.setForeground(new java.awt.Color(255, 255, 255));
+
+        btnLimpiar.setBackground(new java.awt.Color(223, 228, 238));
+        btnLimpiar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnLimpiar.setForeground(new java.awt.Color(108, 128, 150));
         btnLimpiar.setText("Limpiar");
         btnLimpiar.setToolTipText("Limpiar los campos");
         btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
         pnlFondo.add(btnLimpiar, new org.netbeans.lib.awtextra.AbsoluteConstraints(343, 290, 86, 34));
-        lblBuscar.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
+
+        lblBuscar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblBuscar.setForeground(new java.awt.Color(1, 62, 103));
         lblBuscar.setText("Buscar (nombre o usuario)");
-        pnlFondo.add(lblBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 338, 170, 20));
-        txtBuscar.setBackground(new java.awt.Color(225, 240, 242));
+        pnlFondo.add(lblBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 340, 190, 30));
+
+        txtBuscar.setBackground(new java.awt.Color(223, 228, 238));
         txtBuscar.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
         txtBuscar.setForeground(new java.awt.Color(11, 19, 32));
-        pnlFondo.add(txtBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 335, 190, 26));
-        lblFiltroRol.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
+        pnlFondo.add(txtBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 340, 200, -1));
+
+        lblFiltroRol.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblFiltroRol.setForeground(new java.awt.Color(1, 62, 103));
         lblFiltroRol.setText("Rol");
-        pnlFondo.add(lblFiltroRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(395, 338, 30, 20));
-        cmbFiltroRol.setBackground(new java.awt.Color(225, 240, 242));
+        pnlFondo.add(lblFiltroRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 340, 30, 30));
+
+        cmbFiltroRol.setBackground(new java.awt.Color(223, 228, 238));
         cmbFiltroRol.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
         cmbFiltroRol.setForeground(new java.awt.Color(11, 19, 32));
         cmbFiltroRol.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "TODOS", "SOLICITANTE", "TECNICO", "ADMIN" }));
-        pnlFondo.add(cmbFiltroRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 335, 150, 26));
-        btnBuscar.setBackground(new java.awt.Color(75, 117, 145));
-        btnBuscar.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        btnBuscar.setForeground(new java.awt.Color(255, 255, 255));
+        pnlFondo.add(cmbFiltroRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 340, 150, 26));
+
+        btnBuscar.setBackground(new java.awt.Color(193, 204, 222));
+        btnBuscar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnBuscar.setForeground(new java.awt.Color(38, 49, 68));
         btnBuscar.setText("Buscar");
         btnBuscar.addActionListener(this::btnBuscarActionPerformed);
-        pnlFondo.add(btnBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(595, 333, 90, 30));
-        btnMostrarTodos.setBackground(new java.awt.Color(75, 117, 145));
-        btnMostrarTodos.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
-        btnMostrarTodos.setForeground(new java.awt.Color(255, 255, 255));
+        pnlFondo.add(btnBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 340, 90, 30));
+
+        btnMostrarTodos.setBackground(new java.awt.Color(193, 204, 222));
+        btnMostrarTodos.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnMostrarTodos.setForeground(new java.awt.Color(38, 49, 68));
         btnMostrarTodos.setText("Mostrar todos");
         btnMostrarTodos.addActionListener(this::btnMostrarTodosActionPerformed);
-        pnlFondo.add(btnMostrarTodos, new org.netbeans.lib.awtextra.AbsoluteConstraints(695, 333, 130, 30));
+        pnlFondo.add(btnMostrarTodos, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 340, 150, 30));
+
+        tblPersonal.setBackground(new java.awt.Color(223, 228, 238));
         tblPersonal.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -239,7 +274,8 @@ public class FormUsuarios extends javax.swing.JFrame {
             }
         });
         scrPersonal.setViewportView(tblPersonal);
-        pnlFondo.add(scrPersonal, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 375, 870, 190));
+
+        pnlFondo.add(scrPersonal, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 380, 860, 240));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -249,7 +285,9 @@ public class FormUsuarios extends javax.swing.JFrame {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlFondo, javax.swing.GroupLayout.PREFERRED_SIZE, 580, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlFondo, javax.swing.GroupLayout.PREFERRED_SIZE, 640, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         pack();

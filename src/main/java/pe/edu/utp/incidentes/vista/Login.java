@@ -1,30 +1,20 @@
 package pe.edu.utp.incidentes.vista;
 
-import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
 import pe.edu.utp.incidentes.modelo.Persona;
+import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
  * @author angela
  */
 public class Login extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
-
-    // Personal contra el que se validan las credenciales
-    private final List<Persona> personal;
-
-    // Constructor sin datos, solo para el diseñador de NetBeans.
-    public Login() {
-        this(new ArrayList<>());
-    }
-
-    // Constructor principal: recibe el personal contra el que se valida.
-    public Login(List<Persona> personal) {
-        this.personal = personal;
+    // CONSTRUCTOR
+    private GestorSistema gestor;
+    public Login(GestorSistema gestor) {
         initComponents();
-        jButton1.addActionListener(e -> ingresar()); // botón ENTRAR
+        this.gestor = gestor;
     }
 
     /**
@@ -37,13 +27,13 @@ public class Login extends javax.swing.JFrame {
     private void initComponents() {
 
         Background = new javax.swing.JPanel();
-        jLabel5 = new javax.swing.JLabel();
+        imagen = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
-        contrasena = new javax.swing.JPasswordField();
+        fieldContrasena = new javax.swing.JPasswordField();
         jLabel3 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        usuario = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
+        fieldUsuario = new javax.swing.JTextField();
+        btnIngresar = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -52,20 +42,19 @@ public class Login extends javax.swing.JFrame {
         Background.setBackground(new java.awt.Color(38, 49, 68));
         Background.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/chico1.png"))); // NOI18N
-        Background.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 20, -1, -1));
+        imagen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/chico1.png"))); // NOI18N
+        Background.add(imagen, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 20, -1, -1));
 
         jPanel2.setBackground(new java.awt.Color(108, 128, 150));
         jPanel2.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        contrasena.setBackground(new java.awt.Color(193, 204, 222));
-        contrasena.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
-        contrasena.setForeground(new java.awt.Color(11, 19, 32));
-        contrasena.setHorizontalAlignment(javax.swing.JTextField.CENTER);
-        contrasena.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
-        contrasena.addActionListener(this::contrasenaActionPerformed);
-        jPanel2.add(contrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 180, 370, 30));
+        fieldContrasena.setBackground(new java.awt.Color(193, 204, 222));
+        fieldContrasena.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
+        fieldContrasena.setForeground(new java.awt.Color(11, 19, 32));
+        fieldContrasena.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        fieldContrasena.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
+        jPanel2.add(fieldContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 180, 370, 30));
 
         jLabel3.setFont(new java.awt.Font("Dialog", 1, 16)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(38, 49, 68));
@@ -77,23 +66,24 @@ public class Login extends javax.swing.JFrame {
         jLabel2.setText("USUARIO");
         jPanel2.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 80, 90, 30));
 
-        usuario.setBackground(new java.awt.Color(193, 204, 222));
-        usuario.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
-        usuario.setForeground(new java.awt.Color(11, 19, 32));
-        usuario.setHorizontalAlignment(javax.swing.JTextField.CENTER);
-        usuario.setToolTipText("");
-        usuario.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
-        usuario.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
-        usuario.addActionListener(this::usuarioActionPerformed);
-        jPanel2.add(usuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 110, 370, 30));
+        fieldUsuario.setBackground(new java.awt.Color(193, 204, 222));
+        fieldUsuario.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
+        fieldUsuario.setForeground(new java.awt.Color(11, 19, 32));
+        fieldUsuario.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        fieldUsuario.setToolTipText("");
+        fieldUsuario.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
+        fieldUsuario.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
+        fieldUsuario.addActionListener(this::fieldUsuarioActionPerformed);
+        jPanel2.add(fieldUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 110, 370, 30));
 
-        jButton1.setBackground(new java.awt.Color(36, 41, 46));
-        jButton1.setFont(new java.awt.Font("Noto Sans", 1, 14)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(193, 204, 222));
-        jButton1.setText("ENTRAR");
-        jButton1.setBorder(javax.swing.BorderFactory.createCompoundBorder());
-        jButton1.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-        jPanel2.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 240, 140, 30));
+        btnIngresar.setBackground(new java.awt.Color(36, 41, 46));
+        btnIngresar.setFont(new java.awt.Font("Noto Sans", 1, 14)); // NOI18N
+        btnIngresar.setForeground(new java.awt.Color(193, 204, 222));
+        btnIngresar.setText("ENTRAR");
+        btnIngresar.setBorder(javax.swing.BorderFactory.createCompoundBorder());
+        btnIngresar.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        btnIngresar.addActionListener(this::btnIngresarActionPerformed);
+        jPanel2.add(btnIngresar, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 240, 140, 30));
 
         jLabel1.setFont(new java.awt.Font("Roboto Slab", 0, 36)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(36, 41, 46));
@@ -117,64 +107,60 @@ public class Login extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void contrasenaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_contrasenaActionPerformed
+    private void btnIngresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIngresarActionPerformed
         ingresar();
-    }//GEN-LAST:event_contrasenaActionPerformed
+    }//GEN-LAST:event_btnIngresarActionPerformed
 
-    private void usuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usuarioActionPerformed
-        contrasena.requestFocusInWindow();
-    }//GEN-LAST:event_usuarioActionPerformed
+    private void fieldUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_fieldUsuarioActionPerformed
+        fieldContrasena.requestFocusInWindow();
+    }//GEN-LAST:event_fieldUsuarioActionPerformed
 
 // Valida las credenciales contra la lista de personal.
     private void ingresar() {
-        String user = usuario.getText().trim();
-        String pass = new String(contrasena.getPassword());
+        String user = fieldUsuario.getText().trim();
+        String pass = new String(fieldContrasena.getPassword());
 
         if (user.isEmpty() || pass.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese usuario y contraseña.",
-                    "Datos incompletos", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog( this, "Ingrese usuario y contraseña.", "Datos incompletos",JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        Persona autenticada = personal.stream()
-                .filter(p -> p.validarCredenciales(user, pass))
-                .findFirst()
-                .orElse(null);
+        // Obtener el personal desde GestorSistema
+        List<Persona> personal = gestor.listarPersonal();
+        Persona autenticada = personal.stream() .filter(p -> p.validarCredenciales(user, pass)) .findFirst().orElse(null);
 
         if (autenticada == null) {
-            JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.",
-                    "Acceso denegado", JOptionPane.ERROR_MESSAGE);
-            contrasena.setText("");
-            contrasena.requestFocusInWindow();
+            JOptionPane.showMessageDialog( this,"Usuario o contraseña incorrectos.", "Acceso denegado", JOptionPane.ERROR_MESSAGE);
+            fieldContrasena.setText("");
+            fieldContrasena.requestFocusInWindow();
             return;
         }
-        abrirSegunRol(autenticada);
+        abrirSegunRol(autenticada, personal);
     }
 
     // Abre el formulario que corresponde al rol del usuario y cierra el login.
-    private void abrirSegunRol(Persona persona) {
+    private void abrirSegunRol(Persona persona, List<Persona> personal) {
         javax.swing.JFrame ventana = switch (persona.getRol()) {
-            case SOLICITANTE ->
-                new FormTicketSolicitante(persona, personal);
-            case TECNICO ->
-                new FormTicketTecnico(persona, personal);
-            case ADMIN ->
-                new FormPrincipal(persona, personal);
+            case SOLICITANTE -> new FormTicketSolicitante(persona, personal);
+            case TECNICO -> new FormTicketTecnico(persona, personal);
+            case ADMIN -> new FormPrincipal(gestor, persona);
+
         };
         ventana.setLocationRelativeTo(null);
         ventana.setVisible(true);
         dispose();
     }
 
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel Background;
-    private javax.swing.JPasswordField contrasena;
-    private javax.swing.JButton jButton1;
+    private javax.swing.JButton btnIngresar;
+    private javax.swing.JPasswordField fieldContrasena;
+    private javax.swing.JTextField fieldUsuario;
+    private javax.swing.JLabel imagen;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JTextField usuario;
     // End of variables declaration//GEN-END:variables
 }

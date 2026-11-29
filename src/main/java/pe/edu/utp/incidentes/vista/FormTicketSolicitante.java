@@ -2,6 +2,7 @@ package pe.edu.utp.incidentes.vista;
 
 import java.awt.GraphicsConfiguration;
 import java.awt.HeadlessException;
+
 import java.util.List;
 import pe.edu.utp.incidentes.modelo.Persona;
 
@@ -15,49 +16,31 @@ import pe.edu.utp.incidentes.modelo.Persona;
  */
 public class FormTicketSolicitante extends javax.swing.JFrame {
 
-    // Usuario que inició sesión (define qué botones se habilitan)
+    // Usuario que inició sesión
     private Persona usuarioActual;
+    
+    // Personal del sistema (se necesitará para volver al Login)
+    private List<Persona> personal;
 
+    // Constructor sin parámetros (lo usa el diseñador de NetBeans).
     public FormTicketSolicitante() {
-        initComponents();
+        this(null, new java.util.ArrayList<>());
     }
 
+    // Constructor principal.
     public FormTicketSolicitante(Persona usuarioActual, List<Persona> personal) {
-        this();
         this.usuarioActual = usuarioActual;
+        this.personal = personal;
+        initComponents();      
+        mostrarDatosDeSesion();
+    }
 
-        initComponents();
-
-        // Mostrar el usuario de la sesión
+    // Muestra en el encabezado el nombre del usuario en sesión.
+    private void mostrarDatosDeSesion() {
+        if (usuarioActual == null) {
+            return; // modo diseñador
+        }
         lblSesion.setText("Sesión: " + usuarioActual.getNombre());
-
-        // Eventos de los botones
-        btnReqIncidente.addActionListener(e -> {
-            new TicketIncidente().setVisible(true);
-        });
-
-        btnReqServicio.addActionListener(e -> {
-            new TicketServicio().setVisible(true);
-        });
-
-        btnReqCambio.addActionListener(e -> {
-            new TicketCambio().setVisible(true);
-        });
-    }
-
-    public FormTicketSolicitante(Persona usuarioActual, GraphicsConfiguration gc) {
-        super(gc);
-        this.usuarioActual = usuarioActual;
-    }
-
-    public FormTicketSolicitante(Persona usuarioActual, String title) throws HeadlessException {
-        super(title);
-        this.usuarioActual = usuarioActual;
-    }
-
-    public FormTicketSolicitante(Persona usuarioActual, String title, GraphicsConfiguration gc) {
-        super(title, gc);
-        this.usuarioActual = usuarioActual;
     }
 
     /**

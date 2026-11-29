@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.Rol;
+import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
  * Formulario principal del sistema. Contiene el menú desde el cual se accede a
@@ -18,19 +19,20 @@ public class FormPrincipal extends javax.swing.JFrame {
     private final Persona usuarioActual;
     // Personal cargado al iniciar el sistema (se necesita para volver al Login)
     private final List<Persona> personal;
+    private final GestorSistema gestor;
 
-    // Constructor sin parámetros (lo usa el diseñador de NetBeans).
-    public FormPrincipal() {
-        this(null, new ArrayList<>());
-    }
-
-    public FormPrincipal(Persona usuarioActual, List<Persona> personal) {
+    // CONSTRUCTOR
+    public FormPrincipal(GestorSistema gestor, Persona usuarioActual) {
+        this.gestor = gestor;
         this.usuarioActual = usuarioActual;
-        this.personal = personal;
+        this.personal = gestor.listarPersonal();
+
         initComponents();
+
         mostrarDatosDeSesion();
         aplicarPermisosPorRol();
     }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -281,6 +283,9 @@ public class FormPrincipal extends javax.swing.JFrame {
         cerrarSesion();
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
+    
+    
+    
     // Muestra en el encabezado el nombre y el rol del usuario en sesión
     private void mostrarDatosDeSesion() {
         if (usuarioActual == null) {
@@ -308,7 +313,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnSLA.setEnabled(esAdmin || esTecnico);
 
         btnReportes.setEnabled(esAdmin);
-        
+
         btnGuardarXML.setEnabled(esAdmin);
         btnRecargarXML.setEnabled(esAdmin);
 
@@ -350,10 +355,16 @@ public class FormPrincipal extends javax.swing.JFrame {
     }
 
     // Fuerza el volcado de los datos en memoria hacia los archivos XML.
-    private void guardarXML() {
-        // TODO: llamar a la capa de persistencia para exportar a XML
-        Mensajes.pendiente(this, "Guardar datos en XML");
+
+private void guardarXML() {
+    try {
+        gestor.cerrar();
+        javax.swing.JOptionPane.showMessageDialog( this, "Los datos se guardaron correctamente.", "Guardado exitoso", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+    } catch (Exception e) {
+        javax.swing.JOptionPane.showMessageDialog( this, "Error al guardar los datos: " + e.getMessage(), "Error",javax.swing.JOptionPane.ERROR_MESSAGE);
     }
+}
+
 
     // Vuelve a cargar los datos desde los archivos XML del disco.
     private void recargarXML() {
@@ -367,7 +378,7 @@ public class FormPrincipal extends javax.swing.JFrame {
             return;
         }
         dispose();
-        Login login = new Login(personal);
+        Login login = new Login(gestor);
         login.setLocationRelativeTo(null);
         login.setVisible(true);
     }

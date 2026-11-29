@@ -1,29 +1,49 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package pe.edu.utp.incidentes.vista;
 
 import java.util.List;
 import pe.edu.utp.incidentes.modelo.Persona;
+import pe.edu.utp.incidentes.modelo.Rol;
 import pe.edu.utp.incidentes.modelo.TecnicoSoporte;
 
-/**
- *
- * @author angel
+/*
+*  Formulario de gestión de tickets para el técnico de soporte y el
+ * administrador. El técnico ve la cola de su especialidad; 
+*  el administrador ve todos los tickets.
+ * @author Angela
  */
 public class FormTicketTecnico extends javax.swing.JFrame {
-
-    private TecnicoSoporte tecnicoActual;
+    
+    // Usuario en sesión (técnico o administrador)
+    private final Persona usuarioActual;
+    // Solo tiene valor si el usuario es un técnico; es null para el administrador
+    private final TecnicoSoporte tecnicoActual;
+    private final List<Persona> personal;
 
     public FormTicketTecnico() {
-        initComponents();
+        this(null, new java.util.ArrayList<>());
     }
 
+    // Constructor principal
     public FormTicketTecnico(Persona usuario, List<Persona> personal) {
-        this();
-        this.tecnicoActual = (TecnicoSoporte) usuario; // el rol TECNICO siempre es TecnicoSoporte
-        // lblSesion.setText("Sesión: " + usuario.getNombre() + " (" + usuario.getRol() + ")");
+        this.usuarioActual = usuario;
+        this.personal = personal;
+        // instanceof evita el ClassCastException cuando entra el administrador
+        this.tecnicoActual = (usuario instanceof TecnicoSoporte t) ? t : null;
+        initComponents();
+        mostrarDatosDeSesion();
+    }
+
+    // Muestra en el encabezado el usuario y su rol
+    private void mostrarDatosDeSesion() {
+        if (usuarioActual == null) {
+            return;
+        }
+        lblSesion.setText("Sesión: " + usuarioActual.getNombre() + " (" + usuarioActual.getRol() + ")");
+    }
+
+    // Indica si el usuario en sesión es el administrador.
+    private boolean esAdmin() {
+        return usuarioActual != null && usuarioActual.getRol() == Rol.ADMIN;
     }
 
     /**

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<personas>
+    <persona id="P001" tipo="Cliente">
+        <nombre>Julian Velasquez Coila</nombre>
+        <usuario>julianV</usuario>
+        <contrasena>1234</contrasena>
+        <correo>julianVelasquez@utp.edu.pe</correo>
+        <rol>SOLICITANTE</rol>
+        <tipoCliente>ESTUDIANTE</tipoCliente>
+    </persona>
+    <persona id="T001" tipo="TecnicoSoporte">
+        <nombre>Angela Cano Mamani</nombre>
+        <usuario>canoM</usuario>
+        <contrasena>4321</contrasena>
+        <correo>canoMamani@utp.edu.pe</correo>
+        <rol>TECNICO</rol>
+        <especialidad>SOFTWARE</especialidad>
+        <cargaActual>2</cargaActual>
+    </persona>
+    <persona id="A001" tipo="Persona">
+        <nombre>Administrador General</nombre>
+        <usuario>admin</usuario>
+        <contrasena>admin123</contrasena>
+        <correo>admin@utp.edu.pe</correo>
+        <rol>ADMIN</rol>
+    </persona>
+</personas>

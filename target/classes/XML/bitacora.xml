@@ -7,4 +7,25 @@
         <accion>CAMBIO_ESTADO</accion>
         <detalle>Ticket asignado al técnico</detalle>
     </evento>
+    <evento id="E002">
+        <codigoTicket>TK-0001</codigoTicket>
+        <fecha>2026-12-03T16:02:28</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>NOTA_TECNICA</accion>
+        <detalle>Se agregó una nota al historial del ticket.</detalle>
+    </evento>
+    <evento id="E003">
+        <codigoTicket>TK-0001</codigoTicket>
+        <fecha>2026-12-03T16:02:54</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>NOTA_TECNICA</accion>
+        <detalle>Se agregó una nota al historial del ticket.</detalle>
+    </evento>
+    <evento id="E004">
+        <codigoTicket>TK-0001</codigoTicket>
+        <fecha>2026-12-03T16:03:38</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>NOTA_TECNICA</accion>
+        <detalle>Se agregó una nota al historial del ticket.</detalle>
+    </evento>
 </bitacora>

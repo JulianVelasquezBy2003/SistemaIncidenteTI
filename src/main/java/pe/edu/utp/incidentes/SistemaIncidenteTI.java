@@ -25,8 +25,8 @@ public class SistemaIncidenteTI {
 
                 // Abrir Login enviándole el gestor
                 Login login = new Login(gestor);
-                login.setLocationRelativeTo(null);
-                login.setVisible(true);
+                login.setLocationRelativeTo(null); //centra la ventana
+                login.setVisible(true); //la hace visible
 
             } catch (Exception e) {
                 JOptionPane.showMessageDialog( null, "Error al iniciar el sistema: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);

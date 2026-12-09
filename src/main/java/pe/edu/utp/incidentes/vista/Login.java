@@ -13,8 +13,8 @@ public class Login extends javax.swing.JFrame {
     // CONSTRUCTOR
     private GestorSistema gestor;
     public Login(GestorSistema gestor) {
-        initComponents();
         this.gestor = gestor;
+        initComponents();
     }
 
     /**
@@ -121,16 +121,16 @@ public class Login extends javax.swing.JFrame {
         String pass = new String(fieldContrasena.getPassword());
 
         if (user.isEmpty() || pass.isEmpty()) {
-            JOptionPane.showMessageDialog( this, "Ingrese usuario y contraseña.", "Datos incompletos",JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Ingrese usuario y contraseña.", "Datos incompletos", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         // Obtener el personal desde GestorSistema
         List<Persona> personal = gestor.listarPersonal();
-        Persona autenticada = personal.stream() .filter(p -> p.validarCredenciales(user, pass)) .findFirst().orElse(null);
+        Persona autenticada = personal.stream().filter(p -> p.validarCredenciales(user, pass)).findFirst().orElse(null);
 
         if (autenticada == null) {
-            JOptionPane.showMessageDialog( this,"Usuario o contraseña incorrectos.", "Acceso denegado", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.", "Acceso denegado", JOptionPane.ERROR_MESSAGE);
             fieldContrasena.setText("");
             fieldContrasena.requestFocusInWindow();
             return;
@@ -138,12 +138,15 @@ public class Login extends javax.swing.JFrame {
         abrirSegunRol(autenticada, personal);
     }
 
-    // Abre el formulario que corresponde al rol del usuario y cierra el login.
+    // Abre el formulario que corresponde al rol del usuario y cierra el login
     private void abrirSegunRol(Persona persona, List<Persona> personal) {
         javax.swing.JFrame ventana = switch (persona.getRol()) {
-            case SOLICITANTE -> new FormTicketSolicitante(persona, personal);
-            case TECNICO -> new FormTicketTecnico(persona, personal);
-            case ADMIN -> new FormPrincipal(gestor, persona);
+            case SOLICITANTE ->
+                new FormTicketSolicitante(persona, personal);
+            case TECNICO ->
+                new FormTicketTecnico(gestor, persona);
+            case ADMIN ->
+                new FormPrincipal(gestor, persona);
 
         };
         ventana.setLocationRelativeTo(null);

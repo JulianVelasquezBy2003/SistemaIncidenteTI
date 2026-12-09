@@ -25,14 +25,12 @@ public class FormPrincipal extends javax.swing.JFrame {
     public FormPrincipal(GestorSistema gestor, Persona usuarioActual) {
         this.gestor = gestor;
         this.usuarioActual = usuarioActual;
-        this.personal = gestor.listarPersonal();
+        this.personal = gestor != null ? gestor.listarPersonal() : new ArrayList<>();
 
         initComponents();
-
         mostrarDatosDeSesion();
         aplicarPermisosPorRol();
     }
-
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -283,9 +281,6 @@ public class FormPrincipal extends javax.swing.JFrame {
         cerrarSesion();
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
-    
-    
-    
     // Muestra en el encabezado el nombre y el rol del usuario en sesión
     private void mostrarDatosDeSesion() {
         if (usuarioActual == null) {
@@ -296,9 +291,9 @@ public class FormPrincipal extends javax.swing.JFrame {
 
     /*
      * Permisos por rol:
-     *  - SOLICITANTE: solo Gestión de Tickets (crear, consultar y cerrar sus casos).
-     *  - TECNICO: Tickets (cola y diagnóstico) y Control de SLAs.
-     *  - ADMIN: todos los módulos y el control de persistencia.
+     *  - SOLICITANTE: solo Gestión de Tickets (crear, consultar y cerrar sus casos)
+     *  - TECNICO: Tickets (cola y diagnóstico) y Control de SLAs
+     *  - ADMIN: todos los módulos y el control de persistencia
      */
     private void aplicarPermisosPorRol() {
         if (usuarioActual == null) {
@@ -330,12 +325,12 @@ public class FormPrincipal extends javax.swing.JFrame {
         formulario.setVisible(true);
     }
 
-    // Abre Gestión de Tickets: la vista del solicitante o la del técnico/admin.
+    // Abre Gestión de Tickets: la vista del solicitante o la del técnico/admin
     private void abrirTickets() {
         if (usuarioActual != null && usuarioActual.getRol() == Rol.SOLICITANTE) {
             mostrar(new FormTicketSolicitante(usuarioActual, personal));
         } else {
-            mostrar(new FormTicketTecnico(usuarioActual, personal));
+            mostrar(new FormTicketTecnico(gestor, usuarioActual));
         }
     }
 
@@ -354,25 +349,25 @@ public class FormPrincipal extends javax.swing.JFrame {
         Mensajes.pendiente(this, "Reportes y Analítica Operativa");
     }
 
-    // Fuerza el volcado de los datos en memoria hacia los archivos XML.
-
-private void guardarXML() {
-    try {
-        gestor.cerrar();
-        javax.swing.JOptionPane.showMessageDialog( this, "Los datos se guardaron correctamente.", "Guardado exitoso", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    } catch (Exception e) {
-        javax.swing.JOptionPane.showMessageDialog( this, "Error al guardar los datos: " + e.getMessage(), "Error",javax.swing.JOptionPane.ERROR_MESSAGE);
+    // Fuerza el volcado de los datos en memoria hacia los archivos XML
+    private void guardarXML() {
+        try {
+            gestor.cerrar();
+            javax.swing.JOptionPane.showMessageDialog(this, "Los datos se guardaron correctamente.",
+                    "Guardado exitoso", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Error al guardar los datos: " + e.getMessage(),
+                    "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
     }
-}
 
-
-    // Vuelve a cargar los datos desde los archivos XML del disco.
+    // Vuelve a cargar los datos desde los archivos XML del disco
     private void recargarXML() {
         // TODO: llamar a la capa de persistencia para importar desde XML
         Mensajes.pendiente(this, "Recargar datos desde XML");
     }
 
-    // Cierra la sesión y vuelve a mostrar el Login.
+    // Cierra la sesión y vuelve a mostrar el Login
     private void cerrarSesion() {
         if (!Mensajes.confirmar(this, "¿Desea cerrar la sesión?")) {
             return;

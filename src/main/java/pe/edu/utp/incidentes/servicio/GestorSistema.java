@@ -47,9 +47,9 @@ public class GestorSistema {
 
     // Constructor
     public GestorSistema() {
-        tickets = new RepositorioTickets<>( TicketSoporte::getCodigo);
-        personal = new RepositorioTickets<>( Persona::getId);
-        colaAtencion = new PriorityQueue<>( crearComparadorTickets());
+        tickets = new RepositorioTickets<>(TicketSoporte::getCodigo);
+        personal = new RepositorioTickets<>(Persona::getId);
+        colaAtencion = new PriorityQueue<>(crearComparadorTickets());
         tecnicos = new HashMap<>();
         bitacora = new ArrayList<>();
         gestorXML = new GestorXML();
@@ -57,9 +57,9 @@ public class GestorSistema {
 
     // Constructor alternativo para utilizar un GestorXML con rutas personalizadas
     public GestorSistema(GestorXML gestorXML) {
-        this.tickets = new RepositorioTickets<>( TicketSoporte::getCodigo);
-        this.personal = new RepositorioTickets<>( Persona::getId);
-        this.colaAtencion = new PriorityQueue<>( crearComparadorTickets());
+        this.tickets = new RepositorioTickets<>(TicketSoporte::getCodigo);
+        this.personal = new RepositorioTickets<>(Persona::getId);
+        this.colaAtencion = new PriorityQueue<>(crearComparadorTickets());
         this.tecnicos = new HashMap<>();
         this.bitacora = new ArrayList<>();
         this.gestorXML = gestorXML;
@@ -68,17 +68,21 @@ public class GestorSistema {
     // Define el orden de atención: 
     // primero prioridad ALTA, luego MEDIA y finalmente BAJA. Si tienen la misma prioridad, se atiende el más antiguo
     private Comparator<TicketSoporte> crearComparadorTickets() {
-        return Comparator.comparingInt( (TicketSoporte t) -> 
-                obtenerOrdenPrioridad(t.getPrioridad())).thenComparing(TicketSoporte::getFechaCreacion);
+        return Comparator.comparingInt((TicketSoporte t)
+                -> obtenerOrdenPrioridad(t.getPrioridad())).thenComparing(TicketSoporte::getFechaCreacion);
     }
 
     // Convierte la prioridad en un valor de orden
     private int obtenerOrdenPrioridad(Prioridad prioridad) {
         return switch (prioridad) {
-            case ALTA -> 1;
-            case MEDIA -> 2;
-            case BAJA -> 3;
-            default -> 4;
+            case ALTA ->
+                1;
+            case MEDIA ->
+                2;
+            case BAJA ->
+                3;
+            default ->
+                4;
         };
     }
 
@@ -105,12 +109,12 @@ public class GestorSistema {
 
     // Guarda toda la información en los archivos XML
     public void cerrar() throws Exception {
-        gestorXML.guardarTodo( personal.listarTodos(), tickets.listarTodos(), bitacora);
+        gestorXML.guardarTodo(personal.listarTodos(), tickets.listarTodos(), bitacora);
     }
 
     // Construye la cola con los tickets pendientes
     public void construirColaAtencion() {
-        colaAtencion = new PriorityQueue<>( crearComparadorTickets());
+        colaAtencion = new PriorityQueue<>(crearComparadorTickets());
         for (TicketSoporte ticket : tickets.listarTodos()) {
             if (ticket.getEstado() == EstadoTicket.ABIERTO || ticket.getEstado() == EstadoTicket.ESCALADO) {
                 colaAtencion.offer(ticket);
@@ -119,7 +123,7 @@ public class GestorSistema {
     }
 
     // Asigna un técnico a un ticket
-    public boolean asignarTecnico( TicketSoporte ticket, TecnicoSoporte tecnico) {
+    public boolean asignarTecnico(TicketSoporte ticket, TecnicoSoporte tecnico) {
         if (ticket == null || tecnico == null) {
             return false;
         }
@@ -129,21 +133,23 @@ public class GestorSistema {
         if (!tecnicos.containsKey(tecnico.getId())) {
             return false;
         }
-        // Asignar el identificador del técnico
+        // Evitar asignar nuevamente un ticket que ya tiene técnico.
+        if (ticket.getIdTecnico() != null && !ticket.getIdTecnico().isEmpty()) {
+            return false;
+        }
         ticket.setIdTecnico(tecnico.getId());
-        // Incrementar su carga de trabajo
+        ticket.cambiarEstado(EstadoTicket.EN_PROCESO);
         tecnico.incrementarCarga();
-        // Registrar el evento
-        registrarEvento( 
-                ticket.getCodigo(), tecnico.getId(), "ASIGNACION_TECNICO", "Ticket asignado al técnico " + tecnico.getNombre() );
-
+        // Retirar el ticket de la cola de pendientes.
+        colaAtencion.remove(ticket);
+        registrarEvento(ticket.getCodigo(), tecnico.getNombre(), "ASIGNACION_TECNICO", "Ticket asignado al técnico " + tecnico.getNombre());
         return true;
     }
 
     // Registra un evento en la bitácora
-    public void registrarEvento( String codigoTicket, String autor, String accion, String detalle) {
+    public void registrarEvento(String codigoTicket, String autor, String accion, String detalle) {
         EventoBitacora evento = new EventoBitacora();
-        evento.setId( "E" + String.format("%03d", bitacora.size() + 1) );
+        evento.setId("E" + String.format("%03d", bitacora.size() + 1));
         evento.setCodigoTicket(codigoTicket);
         evento.setFecha(LocalDateTime.now());
         evento.setAutor(autor);
@@ -160,8 +166,8 @@ public class GestorSistema {
         boolean registrado = tickets.registrar(ticket);
         if (registrado) {
             colaAtencion.offer(ticket);
-            registrarEvento( ticket.getCodigo(), ticket.getIdSolicitante(),
-                    "CREACION_TICKET", "Se registró el ticket: " + ticket.getTitulo() );
+            registrarEvento(ticket.getCodigo(), ticket.getIdSolicitante(),
+                    "CREACION_TICKET", "Se registró el ticket: " + ticket.getTitulo());
         }
         return registrado;
     }
@@ -225,4 +231,13 @@ public class GestorSistema {
     public int cantidadPersonal() {
         return personal.cantidad();
     }
+
+   public void guardarCambios() throws Exception {
+        gestorXML.guardarTodo(
+                personal.listarTodos(),
+                tickets.listarTodos(),
+                bitacora
+        );
+    }
+
 }

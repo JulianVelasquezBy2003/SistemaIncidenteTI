@@ -14,9 +14,10 @@
         <critico>true</critico>
         <minutosFueraServicio>45</minutosFueraServicio>
         <historial>
-            <nota autor="T001" fecha="2026-11-05T09:45">Se revisa el switch principal.</nota>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:03:38">avanzando</nota>
         </historial>
     </ticket>
+    
     <ticket codigo="TK-0002" tipo="SolicitudServicio">
         <titulo>Instalación de Visual Studio</titulo>
         <descripcion>Se requiere para el curso de programación.</descripcion>
@@ -29,8 +30,11 @@
         <solucion/>
         <aprobadaPorJefatura>false</aprobadaPorJefatura>
         <jefeAprobador/>
-        <historial/>
+        <historial>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:03:38">avanzando</nota>
+        </historial>
     </ticket>
+    
     <ticket codigo="TK-0003" tipo="SolicitudCambio">
         <titulo>Actualización del firewall</titulo>
         <descripcion>Parche de seguridad mayor.</descripcion>
@@ -45,6 +49,9 @@
         <planRollback>Restaurar el respaldo de configuración previo.</planRollback>
         <ventanaMantenimiento>2026-11-08T02:00</ventanaMantenimiento>
         <aprobado>false</aprobado>
-        <historial/>
+        <historial>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:03:38">avanzando</nota>
+        </historial>
     </ticket>
+    
 </tickets>

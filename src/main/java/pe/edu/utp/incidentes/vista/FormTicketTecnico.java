@@ -49,15 +49,21 @@ public class FormTicketTecnico extends javax.swing.JFrame {
 
         this.personal = new java.util.ArrayList<>();
         initComponents();
+<<<<<<< HEAD
         configurarBotonCerrarSesion();
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         if (usuarioActual != null) {
             lblSesion.setText(
                     "Sesión: " + usuarioActual.getNombre()
             );
         }
+<<<<<<< HEAD
         // El botón de aprobación solo está disponible para administradores.
         btnAprobar.setVisible(usuarioActual != null && usuarioActual.getRol() == Rol.ADMIN);
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         // Conectar todos los botones.
         configurarEventos();
         // Configurar botón Tomar Caso de la tabla.
@@ -66,6 +72,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         cargarTickets();
     }
 
+<<<<<<< HEAD
     // Coloca el botón de cierre de sesión en el encabezado del técnico.
     private void configurarBotonCerrarSesion() {
         javax.swing.JButton btnCerrarSesion = new javax.swing.JButton("Cerrar sesión");
@@ -96,6 +103,8 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         login.setVisible(true);
     }
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -130,7 +139,10 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         chkSoloMios = new javax.swing.JCheckBox();
         btnEscalar = new javax.swing.JButton();
         btnMantExtraordinario = new javax.swing.JButton();
+<<<<<<< HEAD
         btnAprobar = new javax.swing.JButton();
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         jLabel2 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         fieldBuscar = new javax.swing.JTextField();
@@ -336,12 +348,15 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         btnMantExtraordinario.setText("Mantenimiento Extraordinario");
         btnMantExtraordinario.setToolTipText("");
 
+<<<<<<< HEAD
         btnAprobar.setBackground(new java.awt.Color(38, 49, 68));
         btnAprobar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnAprobar.setForeground(new java.awt.Color(223, 228, 238));
         btnAprobar.setText("Aprobar solicitud");
         btnAprobar.setToolTipText("Aprobar la solicitud seleccionada (solo administrador)");
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/deslizar.png"))); // NOI18N
 
         jLabel1.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -376,7 +391,10 @@ public class FormTicketTecnico extends javax.swing.JFrame {
                         .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+<<<<<<< HEAD
                             .addComponent(btnAprobar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
                             .addComponent(btnMantExtraordinario, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btnEscalar, javax.swing.GroupLayout.PREFERRED_SIZE, 245, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(jPanel1Layout.createSequentialGroup()
@@ -407,8 +425,11 @@ public class FormTicketTecnico extends javax.swing.JFrame {
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
+<<<<<<< HEAD
                                 .addComponent(btnAprobar, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
                                 .addComponent(btnEscalar, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(btnMantExtraordinario, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -446,7 +467,10 @@ public class FormTicketTecnico extends javax.swing.JFrame {
     private void configurarEventos() {
     btnCola.addActionListener(e -> cargarCola());
     btnFiltrar.addActionListener(e -> cargarTickets());
+<<<<<<< HEAD
     btnAprobar.addActionListener(e -> aprobarSolicitudSeleccionada());
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     btnEscalar.addActionListener(e -> {
         try {
             escalarTicket();
@@ -459,7 +483,10 @@ public class FormTicketTecnico extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAgregarNota;
+<<<<<<< HEAD
     private javax.swing.JButton btnAprobar;
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     private javax.swing.JButton btnCola;
     private javax.swing.JButton btnEscalar;
     private javax.swing.JButton btnFiltrar;
@@ -768,6 +795,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         }
     }
 
+<<<<<<< HEAD
     /** Aprueba la solicitud seleccionada; acción exclusiva del administrador. */
     private void aprobarSolicitudSeleccionada() {
         if (usuarioActual == null || usuarioActual.getRol() != Rol.ADMIN) {
@@ -804,6 +832,8 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         }
     }
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     private void tomarCaso(String codigo) throws Exception {
         if (gestor == null || tecnicoActual == null) {
             JOptionPane.showMessageDialog(this, "No se pudo identificar al técnico actual.");
@@ -826,6 +856,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
             return;
         }
 
+<<<<<<< HEAD
         try {
             boolean asignado = gestor.asignarTecnico(ticket, tecnicoActual);
             if (!asignado) {
@@ -841,6 +872,24 @@ public class FormTicketTecnico extends javax.swing.JFrame {
                     "No puedes tomar este ticket todavía: " + ex.getMessage(),
                     "Aprobación requerida", JOptionPane.WARNING_MESSAGE);
         }
+=======
+        boolean asignado = gestor.asignarTecnico(ticket, tecnicoActual);
+        if (!asignado) {
+            JOptionPane.showMessageDialog(this, "No se pudo asignar el ticket.");
+            return;
+        }
+
+        ticket.cambiarEstado(EstadoTicket.EN_PROCESO);
+        JOptionPane.showMessageDialog(this, "Tomaste el ticket " + codigo + " correctamente.");
+        cargarTickets();
+        gestor.registrarEvento(
+                codigo,
+                tecnicoActual.getNombre(),
+                "ASIGNACION_TICKET",
+                "El técnico tomó el caso y comenzó su atención."
+        );
+        gestor.guardarCambios();
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }
 
     private void configurarColumnaTomarCaso() {

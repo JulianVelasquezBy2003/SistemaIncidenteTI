@@ -282,7 +282,11 @@ public class TicketServicio extends javax.swing.JFrame {
     }//GEN-LAST:event_txtJefeAprobadorActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+<<<<<<< HEAD
         dispose();
+=======
+        // TODO add your handling code here:
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }//GEN-LAST:event_jButton1ActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

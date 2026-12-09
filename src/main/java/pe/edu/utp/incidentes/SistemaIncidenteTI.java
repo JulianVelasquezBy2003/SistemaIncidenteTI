@@ -23,6 +23,7 @@ public class SistemaIncidenteTI {
                 // Cargar información desde XML
                 gestor.iniciar();
 
+<<<<<<< HEAD
                 // Al terminar el programa (cualquiera sea la forma de salir) se exporta
                 // el estado en memoria a los XML. Se registra solo después de cargar bien,
                 // para no sobrescribir los archivos con datos vacíos si la carga falló.
@@ -34,6 +35,8 @@ public class SistemaIncidenteTI {
                     }
                 }, "guardar-xml-al-salir"));
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
                 // Abrir Login enviándole el gestor
                 Login login = new Login(gestor);
                 login.setLocationRelativeTo(null); //centra la ventana

@@ -1,5 +1,6 @@
 package pe.edu.utp.incidentes.vista;
 
+<<<<<<< HEAD
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
@@ -9,6 +10,10 @@ import pe.edu.utp.incidentes.modelo.SolicitudCambio;
 import pe.edu.utp.incidentes.modelo.SolicitudServicio;
 import pe.edu.utp.incidentes.modelo.TicketSoporte;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
+=======
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
 
 /**
  * Formulario de Reportes y Analítica Operativa. Muestra métricas calculadas
@@ -19,11 +24,16 @@ import pe.edu.utp.incidentes.servicio.GestorSistema;
  */
 public class FormReportes extends javax.swing.JFrame {
 
+<<<<<<< HEAD
     private final GestorSistema gestor;
 
     /** Constructor del formulario conectado al repositorio de tickets. */
     public FormReportes(GestorSistema gestor) {
         this.gestor = gestor;
+=======
+    /** Constructor del formulario. */
+    public FormReportes() {
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         initComponents();
     }
 
@@ -277,6 +287,7 @@ public class FormReportes extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGenerarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGenerarActionPerformed
+<<<<<<< HEAD
         generarReportePolimorfico();
     }//GEN-LAST:event_btnGenerarActionPerformed
 
@@ -360,6 +371,12 @@ public class FormReportes extends javax.swing.JFrame {
         return "Ticket";
     }
 
+=======
+        // TODO: calcular con stream() + Collectors.groupingBy / averagingDouble y llenar las tablas
+        Mensajes.pendiente(this, "Generar reportes");
+    }//GEN-LAST:event_btnGenerarActionPerformed
+
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
         // Vacía las tres tablas y reinicia los contadores
         vaciarTabla(tblPorTecnico);

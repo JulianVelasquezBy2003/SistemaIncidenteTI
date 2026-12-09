@@ -1,6 +1,7 @@
 
 package pe.edu.utp.incidentes.servicio;
 
+<<<<<<< HEAD
 import java.util.ArrayList;
 import java.util.List;
 import java.io.File;
@@ -16,6 +17,12 @@ import pe.edu.utp.incidentes.modelo.Prioridad;
 import pe.edu.utp.incidentes.modelo.EstadoTicket;
 import pe.edu.utp.incidentes.modelo.TicketSoporte;
 import pe.edu.utp.incidentes.interfaces.IEscalonable;
+=======
+import java.util.List;
+import pe.edu.utp.incidentes.modelo.Prioridad;
+import pe.edu.utp.incidentes.modelo.EstadoTicket;
+import pe.edu.utp.incidentes.modelo.TicketSoporte;
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
 
 /**
  * 
@@ -24,6 +31,7 @@ import pe.edu.utp.incidentes.interfaces.IEscalonable;
 
 public class ServicioSLA {
 
+<<<<<<< HEAD
     // Los límites de SLA (en horas) viven en un único lugar: TicketSoporte.
     // Este servicio los lee y los modifica a través de getLimiteHoras / setLimiteHoras,
     // de modo que el formulario y TicketSoporte.excedeTiempoLimite() usan siempre los mismos valores.
@@ -100,12 +108,31 @@ public class ServicioSLA {
     public int getLimiteMedia() { return TicketSoporte.getLimiteHoras(Prioridad.MEDIA); }
     public int getLimiteBaja() { return TicketSoporte.getLimiteHoras(Prioridad.BAJA); }
 
+=======
+    // Límites máximos de atención expresados en horas
+    private int limiteAlta = 4;
+    private int limiteMedia = 24;
+    private int limiteBaja = 72;
+
+    // Porcentaje a partir del cual un ticket se considera
+    private double porcentajePorVencer = 0.80;
+
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     // Devuelve el límite de horas según la prioridad
     public int obtenerLimite(Prioridad prioridad) {
         if (prioridad == null) {
             return 0;
         }
+<<<<<<< HEAD
         return TicketSoporte.getLimiteHoras(prioridad);
+=======
+        return switch (prioridad) {
+            case ALTA -> limiteAlta;
+            case MEDIA -> limiteMedia;
+            case BAJA -> limiteBaja;
+            default -> 0;
+        };
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }
 
     // Calcula el estado del SLA de un ticket
@@ -127,12 +154,20 @@ public class ServicioSLA {
         return "EN PLAZO";
     }
 
+<<<<<<< HEAD
     // Escala los tickets cuyo SLA se encuentra vencido (protocolo IEscalonable).
     // Devuelve los tickets que fueron escalados para que el formulario pueda registrarlos en la bitácora.
     public List<TicketSoporte> escalarVencidos(List<TicketSoporte> tickets) {
         List<TicketSoporte> escalados = new ArrayList<>();
         if (tickets == null) {
             return escalados;
+=======
+    // Escala los tickets cuyo SLA se encuentra vencido
+    public int escalarVencidos(List<TicketSoporte> tickets) {
+        int cantidadEscalada = 0;
+        if (tickets == null) {
+            return cantidadEscalada;
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         }
         for (TicketSoporte ticket : tickets) {
             if (ticket == null) {
@@ -143,6 +178,7 @@ public class ServicioSLA {
             if (estado == EstadoTicket.ESCALADO || estado == EstadoTicket.RESUELTO || estado == EstadoTicket.CERRADO) {
                 continue;
             }
+<<<<<<< HEAD
             // Se calcula antes de escalar, porque escalar() sube la prioridad a ALTA y cambia el límite
             if (calcularEstadoSLA(ticket).equals("VENCIDO")) {
                 IEscalonable escalonable = ticket;
@@ -153,6 +189,16 @@ public class ServicioSLA {
         return escalados;
     }
 
+=======
+            if (calcularEstadoSLA(ticket).equals("VENCIDO")) {
+                ticket.escalar();
+                cantidadEscalada++;
+            }
+        }
+        return cantidadEscalada;
+    }
+    
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     // Permite modificar el porcentaje de alerta
     public void setPorcentajePorVencer(double porcentaje) {
         if (porcentaje > 0 && porcentaje < 1) {

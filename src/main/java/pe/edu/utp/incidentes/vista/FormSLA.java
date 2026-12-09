@@ -1,5 +1,6 @@
 package pe.edu.utp.incidentes.vista;
 
+<<<<<<< HEAD
 import java.awt.Color;
 import java.awt.Component;
 import java.time.format.DateTimeFormatter;
@@ -14,6 +15,8 @@ import pe.edu.utp.incidentes.modelo.TicketSoporte;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 import pe.edu.utp.incidentes.servicio.ServicioSLA;
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
 /**
  * Formulario de Control de SLAs y Prioridades. Compara el tiempo transcurrido
  * de cada ticket con el límite permitido según su prioridad, muestra alertas
@@ -23,6 +26,7 @@ import pe.edu.utp.incidentes.servicio.ServicioSLA;
  */
 public class FormSLA extends javax.swing.JFrame {
 
+<<<<<<< HEAD
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final ServicioSLA servicioSLA;
@@ -130,6 +134,11 @@ public class FormSLA extends javax.swing.JFrame {
         txtLimiteAlta.setText(String.valueOf(servicioSLA.getLimiteAlta()));
         txtLimiteMedia.setText(String.valueOf(servicioSLA.getLimiteMedia()));
         txtLimiteBaja.setText(String.valueOf(servicioSLA.getLimiteBaja()));
+=======
+    /** Constructor del formulario. */
+    public FormSLA() {
+        initComponents();
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }
 
     /**
@@ -337,12 +346,19 @@ public class FormSLA extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarLimitesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarLimitesActionPerformed
+<<<<<<< HEAD
         // Los tres límites deben ser números enteros mayores que cero.
+=======
+        // Los tres límites deben ser números enteros mayores que cero
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         try {
             int alta = Integer.parseInt(txtLimiteAlta.getText().trim());
             int media = Integer.parseInt(txtLimiteMedia.getText().trim());
             int baja = Integer.parseInt(txtLimiteBaja.getText().trim());
+<<<<<<< HEAD
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
             if (alta <= 0 || media <= 0 || baja <= 0) {
                 Mensajes.advertencia(this, "Los límites deben ser mayores que cero.");
                 return;
@@ -351,6 +367,7 @@ public class FormSLA extends javax.swing.JFrame {
                 Mensajes.advertencia(this, "El límite de ALTA no puede superar al de MEDIA, ni este al de BAJA.");
                 return;
             }
+<<<<<<< HEAD
 
             servicioSLA.configurarLimites(alta, media, baja);
             servicioSLA.guardarConfiguracion();
@@ -365,12 +382,26 @@ public class FormSLA extends javax.swing.JFrame {
 
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
         refrescar();
+=======
+        } catch (NumberFormatException ex) {
+            Mensajes.error(this, "Ingrese solo números enteros en los límites.");
+            return;
+        }
+        // TODO: guardar los límites y recalcular el estado SLA de los tickets
+        Mensajes.pendiente(this, "Aplicar límites SLA");
+    }//GEN-LAST:event_btnGuardarLimitesActionPerformed
+
+    private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
+        // TODO: recalcular tiempo transcurrido, llenar tblSLA y actualizar los contadores de alertas
+        Mensajes.pendiente(this, "Actualizar tiempos");
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }//GEN-LAST:event_btnActualizarActionPerformed
 
     private void btnEscalarVencidosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEscalarVencidosActionPerformed
         if (!Mensajes.confirmar(this, "¿Escalar todos los tickets con SLA vencido?")) {
             return;
         }
+<<<<<<< HEAD
         try {
             // Escala los tickets con SLA vencido y deja constancia de cada uno en la bitácora
             List<TicketSoporte> escalados = servicioSLA.escalarVencidos(gestor.listarTickets());
@@ -391,6 +422,15 @@ public class FormSLA extends javax.swing.JFrame {
 
     private void btnFiltrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFiltrarActionPerformed
         refrescar();
+=======
+        // TODO: recorrer los tickets IEscalonable con excedeTiempoLimite() y llamar a escalar()
+        Mensajes.pendiente(this, "Escalar tickets vencidos");
+    }//GEN-LAST:event_btnEscalarVencidosActionPerformed
+
+    private void btnFiltrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFiltrarActionPerformed
+        // TODO: mostrar en la tabla solo los tickets del estado SLA elegido
+        Mensajes.pendiente(this, "Filtrar por estado SLA");
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }//GEN-LAST:event_btnFiltrarActionPerformed
 
 

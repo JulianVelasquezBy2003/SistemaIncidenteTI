@@ -70,6 +70,7 @@
         <accion>CIERRE_SOLICITANTE</accion>
         <detalle>El solicitante confirmó la solución y cerró el caso.</detalle>
     </evento>
+<<<<<<< HEAD
     <evento id="E011">
         <codigoTicket>TK-0001</codigoTicket>
         <fecha>2026-12-09T14:22:35</fecha>
@@ -77,4 +78,6 @@
         <accion>ESCALAMIENTO_TICKET</accion>
         <detalle>El ticket fue escalado a un nivel superior.</detalle>
     </evento>
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
 </bitacora>

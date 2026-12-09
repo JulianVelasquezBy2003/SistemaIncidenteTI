@@ -29,6 +29,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         this.personal = gestor != null ? gestor.listarPersonal() : new ArrayList<>();
 
         initComponents();
+<<<<<<< HEAD
         // La X de la ventana principal pide confirmación y guarda antes de salir
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -37,6 +38,8 @@ public class FormPrincipal extends javax.swing.JFrame {
                 salir();
             }
         });
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         mostrarDatosDeSesion();
         aplicarPermisosPorRol();
     }
@@ -350,12 +353,20 @@ private void abrirTickets() {
 
     // Muestra el formulario de SLA
     private void abrirSLA() {
+<<<<<<< HEAD
         mostrar(new FormSLA(gestor));
+=======
+        mostrar(new FormSLA());
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }
 
     //  Muestra el formulario de Reportes
     private void abrirReportes() {
+<<<<<<< HEAD
         mostrar(new FormReportes(gestor));
+=======
+        mostrar(new FormReportes());
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }
 
     // Fuerza el volcado de los datos en memoria hacia los archivos XML
@@ -372,6 +383,7 @@ private void abrirTickets() {
 
     // Vuelve a cargar los datos desde los archivos XML del disco
     private void recargarXML() {
+<<<<<<< HEAD
         if (!Mensajes.confirmar(this, "Se descartarán los cambios que no estén guardados y se cargarán "
                 + "los datos desde los archivos XML.\n¿Desea continuar?")) {
             return;
@@ -394,6 +406,10 @@ private void abrirTickets() {
             }
         }
         Mensajes.info(login, "Los datos se recargaron correctamente desde los archivos XML.\nInicie sesión nuevamente.");
+=======
+        // llama a la capa de persistencia para importar desde XML
+        Mensajes.pendiente(this, "Recargar datos desde XML");
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }
 
     // Cierra la sesión y vuelve a mostrar el Login
@@ -412,6 +428,7 @@ private void abrirTickets() {
         if (!Mensajes.confirmar(this, "¿Desea salir del sistema?")) {
             return;
         }
+<<<<<<< HEAD
         // Antes de salir se exporta el estado actual a los archivos XML.
         // Si falla, se avisa y se deja decidir si salir de todas formas.
         try {
@@ -422,6 +439,9 @@ private void abrirTickets() {
                 return;
             }
         }
+=======
+        // antes de salir, exportar el estado actual a los archivos XML
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         System.exit(0);
     }
 

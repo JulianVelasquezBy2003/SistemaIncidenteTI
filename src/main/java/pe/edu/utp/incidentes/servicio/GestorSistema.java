@@ -15,9 +15,12 @@ import pe.edu.utp.incidentes.modelo.TicketSoporte;
 import pe.edu.utp.incidentes.modelo.EventoBitacora;
 import pe.edu.utp.incidentes.modelo.EstadoTicket;
 import pe.edu.utp.incidentes.modelo.Prioridad;
+<<<<<<< HEAD
 import pe.edu.utp.incidentes.modelo.Rol;
 import pe.edu.utp.incidentes.modelo.SolicitudServicio;
 import pe.edu.utp.incidentes.modelo.SolicitudCambio;
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
 
 import pe.edu.utp.incidentes.repositorio.RepositorioTickets;
 import pe.edu.utp.incidentes.persistencia.GestorXML;
@@ -91,6 +94,7 @@ public class GestorSistema {
 
     // Carga los archivos XML y llena las colecciones
     public void iniciar() throws Exception {
+<<<<<<< HEAD
         // Primero se lee todo a listas temporales: si algún archivo falla,
         // las colecciones en memoria no se tocan.
         List<Persona> personasCargadas = gestorXML.cargarPersonal();
@@ -102,26 +106,43 @@ public class GestorSistema {
         tickets.limpiar();
         tecnicos.clear();
 
+=======
+        // Cargar personal
+        List<Persona> personasCargadas = gestorXML.cargarPersonal();
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         for (Persona persona : personasCargadas) {
             personal.registrar(persona);
             if (persona instanceof TecnicoSoporte tecnico) {
                 tecnicos.put(tecnico.getId(), tecnico);
             }
         }
+<<<<<<< HEAD
         for (TicketSoporte ticket : ticketsCargados) {
             tickets.registrar(ticket);
         }
         bitacora = bitacoraCargada;
+=======
+        // Cargar tickets
+        List<TicketSoporte> ticketsCargados = gestorXML.cargarTickets();
+        for (TicketSoporte ticket : ticketsCargados) {
+            tickets.registrar(ticket);
+        }
+        // Cargar bitácora
+        bitacora = gestorXML.cargarBitacora();
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         // Construir la cola de atención
         construirColaAtencion();
     }
 
+<<<<<<< HEAD
     // Descarta lo que hay en memoria y vuelve a cargar todo desde los archivos XML.
     // Si la lectura falla lanza la excepción y los datos actuales se conservan.
     public void recargar() throws Exception {
         iniciar();
     }
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     // Guarda toda la información en los archivos XML
     public void cerrar() throws Exception {
         gestorXML.guardarTodo(personal.listarTodos(), tickets.listarTodos(), bitacora);
@@ -152,11 +173,16 @@ public class GestorSistema {
         if (ticket.getIdTecnico() != null && !ticket.getIdTecnico().isEmpty()) {
             return false;
         }
+<<<<<<< HEAD
         // Validar y cambiar el estado ANTES de modificar la asignación.
         // Si la solicitud requiere aprobación, cambiarEstado lanza una excepción
         // y el ticket permanece sin técnico asignado.
         ticket.cambiarEstado(EstadoTicket.EN_PROCESO);
         ticket.setIdTecnico(tecnico.getId());
+=======
+        ticket.setIdTecnico(tecnico.getId());
+        ticket.cambiarEstado(EstadoTicket.EN_PROCESO);
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         tecnico.incrementarCarga();
         // Retirar el ticket de la cola de pendientes.
         colaAtencion.remove(ticket);
@@ -164,6 +190,7 @@ public class GestorSistema {
         return true;
     }
 
+<<<<<<< HEAD
     /**
      * Aprueba una solicitud de servicio o de cambio.
      * En esta versión del sistema, el administrador cumple el rol de aprobador.
@@ -219,6 +246,8 @@ public class GestorSistema {
         return true;
     }
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     // Registra un evento en la bitácora
     public void registrarEvento(String codigoTicket, String autor, String accion, String detalle) {
         EventoBitacora evento = new EventoBitacora();

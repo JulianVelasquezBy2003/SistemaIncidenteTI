@@ -140,10 +140,17 @@ public abstract class TicketSoporte implements IXMLExportable, IEscalonable {
     
     // IEscalonable
     
+<<<<<<< HEAD
     // Un ticket sin resolver excede su límite si alcanzó o superó las horas de su prioridad (mismo criterio que ServicioSLA)
     @Override
     public boolean excedeTiempoLimite() {
         return !isResuelto() && calcularHorasTranscurridas() >= getLimiteHoras(prioridad);
+=======
+    // Un ticket sin resolver excede su límite si superó las horas de su prioridad
+    @Override
+    public boolean excedeTiempoLimite() {
+        return !isResuelto() && calcularHorasTranscurridas() > getLimiteHoras(prioridad);
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     }
 
     //  Escala el ticket: pasa a ESCALADO y sube la prioridad a ALTA

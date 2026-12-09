@@ -5,7 +5,11 @@
         <descripcion>Ningún equipo del laboratorio tiene conexión.</descripcion>
         <fechaCreacion>2026-11-05T09:30</fechaCreacion>
         <fechaResolucion/>
+<<<<<<< HEAD
         <estado>ESCALADO</estado>
+=======
+        <estado>EN_PROCESO</estado>
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         <prioridad>ALTA</prioridad>
         <idSolicitante>P001</idSolicitante>
         <idTecnico>T001</idTecnico>

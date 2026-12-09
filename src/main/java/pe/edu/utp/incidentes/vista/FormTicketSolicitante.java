@@ -50,7 +50,10 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         this.personal = personal;
         this.gestor = gestor;
         initComponents();
+<<<<<<< HEAD
         configurarBotonCerrarSesion();
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
         modeloTicketsResueltos = new DefaultListModel<>();
         lstTicketsResueltos.setModel(modeloTicketsResueltos);
         lstTicketsResueltos.addListSelectionListener(e -> {
@@ -83,6 +86,7 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         }
     }
 
+<<<<<<< HEAD
     // Agrega el botón para finalizar la sesión del solicitante.
     private void configurarBotonCerrarSesion() {
         javax.swing.JButton btnCerrarSesion = new javax.swing.JButton("Cerrar sesión");
@@ -106,6 +110,8 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         login.setVisible(true);
     }
 
+=======
+>>>>>>> 1c68ddd41e8f2aa4d7db70195ed7f371d9a170c3
     // Muestra en el encabezado el nombre del usuario en sesión
     private void mostrarDatosDeSesion() {
         if (usuarioActual == null) {

@@ -7,6 +7,7 @@ pe/edu/utp/incidentes/vista/FormTicketTecnico.class
 pe/edu/utp/incidentes/modelo/CategoriaIncidente.class
 pe/edu/utp/incidentes/vista/FormTicketTecnico$3.class
 pe/edu/utp/incidentes/modelo/SolicitudCambio.class
+pe/edu/utp/incidentes/vista/FormUsuarios$3.class
 pe/edu/utp/incidentes/servicio/ServicioSLA$1.class
 pe/edu/utp/incidentes/vista/TicketIncidente.class
 pe/edu/utp/incidentes/vista/TicketServicio.class

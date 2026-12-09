@@ -4,6 +4,15 @@
  */
 package pe.edu.utp.incidentes.vista;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import pe.edu.utp.incidentes.modelo.Persona;
+
+import pe.edu.utp.incidentes.modelo.Incidente;
+import pe.edu.utp.incidentes.modelo.CategoriaIncidente;
+import pe.edu.utp.incidentes.modelo.Prioridad;
+import pe.edu.utp.incidentes.servicio.GestorSistema;
+
 /**
  *
  * @author angel
@@ -12,11 +21,77 @@ public class TicketIncidente extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TicketIncidente.class.getName());
 
+    private GestorSistema gestor;
+    private Runnable alCrear;
+
     /**
      * Creates new form TicketIncidente
      */
     public TicketIncidente() {
+        this(null, null, null);
+    }
+
+    public TicketIncidente(Persona usuarioActual) {
+        this(usuarioActual, null, null);
+    }
+
+    public TicketIncidente(Persona usuarioActual, GestorSistema gestor, Runnable alCrear) {
+
         initComponents();
+        this.gestor = gestor;
+        this.alCrear = alCrear;
+        if (usuarioActual != null) {
+            txtCodigo.setText(usuarioActual.getId());
+        } else {
+            txtCodigo.setText("-");
+        }
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        txtFechaActual.setText(LocalDate.now().format(formato));
+        btnCrear3.addActionListener(e -> registrarIncidente());
+    }
+
+    // Registra un nuevo incidente en el sistema.
+    private void registrarIncidente() {
+        if (gestor == null) {
+            Mensajes.error(this, "No se recibió el gestor del sistema.");
+            return;
+        }
+
+        String titulo = txtTitulo.getText().trim();
+        String descripcion = txaDescripcion.getText().trim();
+
+        if (titulo.isEmpty() || descripcion.isEmpty()) {
+            Mensajes.advertencia(this, "Complete el título y la descripción.");
+            return;
+        }
+
+        try {
+            String codigo = gestor.generarCodigoTicket();
+            Prioridad prioridad = Prioridad.valueOf( cmbPrioridad.getSelectedItem().toString() );
+            CategoriaIncidente categoria = CategoriaIncidente.valueOf( cmbPrioridad2.getSelectedItem().toString());
+            boolean critico = chkCritico.isSelected();
+            Incidente incidente = new Incidente(
+                    codigo,
+                    titulo,
+                    descripcion,
+                    prioridad,
+                    txtCodigo.getText(),
+                    categoria,
+                    critico
+            );
+            if (gestor.registrarTicket(incidente)) {
+                gestor.guardarCambios();
+                Mensajes.info(this, "Incidente registrado correctamente.\nCódigo: " + codigo);
+                if (alCrear != null) {
+                    alCrear.run();
+                }
+                dispose();
+            } else {
+                Mensajes.error(this, "No se pudo registrar el incidente.");
+            }
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al registrar: " + e.getMessage());
+        }
     }
 
     /**
@@ -38,8 +113,8 @@ public class TicketIncidente extends javax.swing.JFrame {
         jPanel2 = new javax.swing.JPanel();
         lblFecha = new javax.swing.JLabel();
         lblCodigo = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
+        txtFechaActual = new javax.swing.JLabel();
+        txtCodigo = new javax.swing.JLabel();
         lblDescripcion1 = new javax.swing.JLabel();
         lblTituloTicket = new javax.swing.JLabel();
         txtTitulo = new javax.swing.JTextField();
@@ -112,9 +187,13 @@ public class TicketIncidente extends javax.swing.JFrame {
         lblCodigo.setForeground(new java.awt.Color(193, 204, 222));
         lblCodigo.setText("Código :");
 
-        jLabel3.setText("-");
+        txtFechaActual.setBackground(new java.awt.Color(223, 228, 238));
+        txtFechaActual.setForeground(new java.awt.Color(223, 228, 238));
+        txtFechaActual.setText("-");
 
-        jLabel4.setText("-");
+        txtCodigo.setBackground(new java.awt.Color(223, 228, 238));
+        txtCodigo.setForeground(new java.awt.Color(223, 228, 238));
+        txtCodigo.setText("-");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -124,11 +203,11 @@ public class TicketIncidente extends javax.swing.JFrame {
                 .addGap(12, 12, 12)
                 .addComponent(lblCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblFecha, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtFechaActual, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(100, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
@@ -137,9 +216,9 @@ public class TicketIncidente extends javax.swing.JFrame {
                 .addGap(10, 10, 10)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4)
+                    .addComponent(txtCodigo)
                     .addComponent(lblFecha)
-                    .addComponent(jLabel3))
+                    .addComponent(txtFechaActual))
                 .addContainerGap(9, Short.MAX_VALUE))
         );
 
@@ -217,8 +296,6 @@ public class TicketIncidente extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cmbPrioridad;
     private javax.swing.JComboBox<String> cmbPrioridad2;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JLabel lblCodigo;
@@ -230,6 +307,8 @@ public class TicketIncidente extends javax.swing.JFrame {
     private javax.swing.JPanel pnlDatos;
     private javax.swing.JScrollPane scrDescripcion;
     private javax.swing.JTextArea txaDescripcion;
+    private javax.swing.JLabel txtCodigo;
+    private javax.swing.JLabel txtFechaActual;
     private javax.swing.JTextField txtTitulo;
     // End of variables declaration//GEN-END:variables
 }

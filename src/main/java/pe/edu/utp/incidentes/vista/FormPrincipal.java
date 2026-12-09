@@ -6,10 +6,11 @@ import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.Rol;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
+
 /**
  * Formulario principal del sistema. Contiene el menú desde el cual se accede a
  * los demás formularios y habilita u oculta las opciones según el rol del
- * usuario que inició sesión (Solicitante, Técnico de Soporte o Administrador).
+ * usuario que inició sesión (Solicitante, Técnico de Soporte o Administrador)
  *
  * @author Julian
  */
@@ -284,7 +285,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     // Muestra en el encabezado el nombre y el rol del usuario en sesión
     private void mostrarDatosDeSesion() {
         if (usuarioActual == null) {
-            return; // modo diseñador de NetBeans
+            return;
         }
         lblUsuario.setText("Usuario: " + usuarioActual.getNombre());
     }
@@ -304,14 +305,10 @@ public class FormPrincipal extends javax.swing.JFrame {
         boolean esTecnico = (rol == Rol.TECNICO);
 
         btnUsuarios.setEnabled(esAdmin);
-
         btnSLA.setEnabled(esAdmin || esTecnico);
-
         btnReportes.setEnabled(esAdmin);
-
         btnGuardarXML.setEnabled(esAdmin);
         btnRecargarXML.setEnabled(esAdmin);
-
         pnlResumen.setVisible(esAdmin || esTecnico);
     }
 
@@ -326,27 +323,31 @@ public class FormPrincipal extends javax.swing.JFrame {
     }
 
     // Abre Gestión de Tickets: la vista del solicitante o la del técnico/admin
-    private void abrirTickets() {
-        if (usuarioActual != null && usuarioActual.getRol() == Rol.SOLICITANTE) {
-            mostrar(new FormTicketSolicitante(usuarioActual, personal));
-        } else {
-            mostrar(new FormTicketTecnico(gestor, usuarioActual));
-        }
+private void abrirTickets() {
+    if (usuarioActual != null && usuarioActual.getRol() == Rol.SOLICITANTE) {
+        mostrar(new FormTicketSolicitante(
+                usuarioActual,
+                personal,
+                gestor
+        ));
+    } else {
+        mostrar(new FormTicketTecnico(gestor, usuarioActual));
     }
+}
 
-    // TODO: cuando exista FormUsuarios, reemplazar por: mostrar(new FormUsuarios());
+    // Muestra el fomrulario de Usuarios
     private void abrirUsuarios() {
-        Mensajes.pendiente(this, "Usuarios y Personal Técnico");
+        mostrar(new FormUsuarios(gestor));
     }
 
-    // TODO: cuando exista FormSLA, reemplazar por: mostrar(new FormSLA());
+    // Muestra el formulario de SLA
     private void abrirSLA() {
-        Mensajes.pendiente(this, "Control de SLAs y Prioridades");
+        mostrar(new FormSLA());
     }
 
-    // TODO: cuando exista FormReportes, reemplazar por: mostrar(new FormReportes());
+    //  Muestra el formulario de Reportes
     private void abrirReportes() {
-        Mensajes.pendiente(this, "Reportes y Analítica Operativa");
+        mostrar(new FormReportes());
     }
 
     // Fuerza el volcado de los datos en memoria hacia los archivos XML
@@ -363,7 +364,7 @@ public class FormPrincipal extends javax.swing.JFrame {
 
     // Vuelve a cargar los datos desde los archivos XML del disco
     private void recargarXML() {
-        // TODO: llamar a la capa de persistencia para importar desde XML
+        // llama a la capa de persistencia para importar desde XML
         Mensajes.pendiente(this, "Recargar datos desde XML");
     }
 
@@ -383,7 +384,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         if (!Mensajes.confirmar(this, "¿Desea salir del sistema?")) {
             return;
         }
-        // TODO: antes de salir, exportar el estado actual a los archivos XML
+        // antes de salir, exportar el estado actual a los archivos XML
         System.exit(0);
     }
 

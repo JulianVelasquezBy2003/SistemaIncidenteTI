@@ -14,7 +14,7 @@
         <contrasena>4321</contrasena>
         <correo>canoMamani@utp.edu.pe</correo>
         <rol>TECNICO</rol>
-        <especialidad>RED</especialidad>
+        <especialidad>SOFTWARE</especialidad>
         <cargaActual>2</cargaActual>
     </persona>
     <persona id="A001" tipo="Persona">

@@ -232,12 +232,62 @@ public class GestorSistema {
         return personal.cantidad();
     }
 
-   public void guardarCambios() throws Exception {
+    public void guardarCambios() throws Exception {
         gestorXML.guardarTodo(
                 personal.listarTodos(),
                 tickets.listarTodos(),
                 bitacora
         );
+    }
+
+    //----------------------- Form Usuarios -----------------------
+    // Registra una persona y actualiza el mapa de tecnicos.
+    public boolean registrarPersona(Persona persona) {
+        if (persona == null) {
+            return false;
+        }
+        boolean registrado = personal.registrar(persona);
+        if (registrado && persona instanceof TecnicoSoporte tecnico) {
+            tecnicos.put(tecnico.getId(), tecnico);
+        }
+        return registrado;
+    }
+
+    // Actualiza los datos de una persona existente.
+    public boolean actualizarPersona(String id, Persona persona) {
+        if (persona == null) {
+            return false;
+        }
+        boolean actualizado = personal.actualizar(id, persona);
+        if (actualizado) {
+            if (persona instanceof TecnicoSoporte tecnico) {
+                tecnicos.put(tecnico.getId(), tecnico);
+            } else {
+                tecnicos.remove(id);
+            }
+        }
+        return actualizado;
+    }
+
+    // Elimina una persona y sincroniza el mapa de tecnicos.
+    public boolean eliminarPersona(String id) {
+        boolean eliminado = personal.eliminar(id);
+        if (eliminado) {
+            tecnicos.remove(id);
+        }
+        return eliminado;
+    }
+
+    //----------------------- Form TicketSolicitante -----------------------
+    // Genera códigos consecutivos sin repetir los existentes.
+    public String generarCodigoTicket() {
+        int numero = 1;
+        String codigo;
+        do {
+            codigo = String.format("TK-%04d", numero);
+            numero++;
+        } while (tickets.existe(codigo));
+        return codigo;
     }
 
 }

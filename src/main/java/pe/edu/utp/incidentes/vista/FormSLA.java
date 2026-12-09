@@ -77,7 +77,7 @@ public class FormSLA extends javax.swing.JFrame {
         txtLimiteAlta.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtLimiteAlta.setForeground(new java.awt.Color(11, 19, 32));
         txtLimiteAlta.setText("4");
-        pnlLimites.add(txtLimiteAlta, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 10, 80, 30));
+        pnlLimites.add(txtLimiteAlta, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 10, 60, 30));
 
         lblLimiteMedia.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         lblLimiteMedia.setForeground(new java.awt.Color(38, 49, 68));
@@ -88,7 +88,7 @@ public class FormSLA extends javax.swing.JFrame {
         txtLimiteMedia.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtLimiteMedia.setForeground(new java.awt.Color(11, 19, 32));
         txtLimiteMedia.setText("24");
-        pnlLimites.add(txtLimiteMedia, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 50, 80, 30));
+        pnlLimites.add(txtLimiteMedia, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 50, 60, 30));
 
         lblLimiteBaja.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         lblLimiteBaja.setForeground(new java.awt.Color(38, 49, 68));
@@ -99,14 +99,14 @@ public class FormSLA extends javax.swing.JFrame {
         txtLimiteBaja.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtLimiteBaja.setForeground(new java.awt.Color(11, 19, 32));
         txtLimiteBaja.setText("72");
-        pnlLimites.add(txtLimiteBaja, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 90, 80, 30));
+        pnlLimites.add(txtLimiteBaja, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 90, 60, 30));
 
         btnGuardarLimites.setBackground(new java.awt.Color(108, 128, 150));
         btnGuardarLimites.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         btnGuardarLimites.setForeground(new java.awt.Color(223, 228, 238));
         btnGuardarLimites.setText("Aplicar límites");
         btnGuardarLimites.addActionListener(this::btnGuardarLimitesActionPerformed);
-        pnlLimites.add(btnGuardarLimites, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 50, 160, 32));
+        pnlLimites.add(btnGuardarLimites, new org.netbeans.lib.awtextra.AbsoluteConstraints(290, 50, 160, 40));
 
         pnlFondo.add(pnlLimites, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 65, 470, 130));
 

@@ -35,4 +35,46 @@
         <accion>NOTA_TECNICA</accion>
         <detalle>Se agregó una nota al historial del ticket.</detalle>
     </evento>
+    <evento id="E006">
+        <codigoTicket>TK-0004</codigoTicket>
+        <fecha>2026-12-09T13:38:59</fecha>
+        <autor>P001</autor>
+        <accion>CREACION_TICKET</accion>
+        <detalle>Se registró el ticket: PruebaTicketIncidente</detalle>
+    </evento>
+    <evento id="E007">
+        <codigoTicket>TK-0004</codigoTicket>
+        <fecha>2026-12-09T14:17:16</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>ASIGNACION_TECNICO</accion>
+        <detalle>Ticket asignado al técnico Angela Cano Mamani</detalle>
+    </evento>
+    <evento id="E008">
+        <codigoTicket>TK-0004</codigoTicket>
+        <fecha>2026-12-09T14:17:17</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>ASIGNACION_TICKET</accion>
+        <detalle>El técnico tomó el caso y comenzó su atención.</detalle>
+    </evento>
+    <evento id="E009">
+        <codigoTicket>TK-0004</codigoTicket>
+        <fecha>2026-12-09T14:17:26</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>RESOLUCION_TICKET</accion>
+        <detalle>Solución aplicada: Solucionado</detalle>
+    </evento>
+    <evento id="E010">
+        <codigoTicket>TK-0004</codigoTicket>
+        <fecha>2026-12-09T14:20:15</fecha>
+        <autor>Julian Velasquez Coila</autor>
+        <accion>CIERRE_SOLICITANTE</accion>
+        <detalle>El solicitante confirmó la solución y cerró el caso.</detalle>
+    </evento>
+    <evento id="E011">
+        <codigoTicket>TK-0001</codigoTicket>
+        <fecha>2026-12-09T14:22:35</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>ESCALAMIENTO_TICKET</accion>
+        <detalle>El ticket fue escalado a un nivel superior.</detalle>
+    </evento>
 </bitacora>

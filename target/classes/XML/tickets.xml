@@ -17,7 +17,6 @@
             <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:03:38">avanzando</nota>
         </historial>
     </ticket>
-    
     <ticket codigo="TK-0002" tipo="SolicitudServicio">
         <titulo>Instalación de Visual Studio</titulo>
         <descripcion>Se requiere para el curso de programación.</descripcion>
@@ -31,10 +30,9 @@
         <aprobadaPorJefatura>false</aprobadaPorJefatura>
         <jefeAprobador/>
         <historial>
-            <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:03:38">avanzando</nota>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:05:50">se dejo de avanzar</nota>
         </historial>
     </ticket>
-    
     <ticket codigo="TK-0003" tipo="SolicitudCambio">
         <titulo>Actualización del firewall</titulo>
         <descripcion>Parche de seguridad mayor.</descripcion>
@@ -53,5 +51,19 @@
             <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:03:38">avanzando</nota>
         </historial>
     </ticket>
-    
+    <ticket codigo="TK-0004" tipo="Incidente">
+        <titulo>PruebaTicketIncidente</titulo>
+        <descripcion>Hola</descripcion>
+        <fechaCreacion>2026-12-09T13:38:59</fechaCreacion>
+        <fechaResolucion>2026-12-09T14:17:26</fechaResolucion>
+        <estado>CERRADO</estado>
+        <prioridad>MEDIA</prioridad>
+        <idSolicitante>P001</idSolicitante>
+        <idTecnico>T001</idTecnico>
+        <solucion>Solucionado</solucion>
+        <categoria>HARDWARE</categoria>
+        <critico>false</critico>
+        <minutosFueraServicio>0</minutosFueraServicio>
+        <historial/>
+    </ticket>
 </tickets>

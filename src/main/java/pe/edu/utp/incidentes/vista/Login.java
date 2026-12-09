@@ -12,6 +12,7 @@ public class Login extends javax.swing.JFrame {
 
     // CONSTRUCTOR
     private GestorSistema gestor;
+
     public Login(GestorSistema gestor) {
         this.gestor = gestor;
         initComponents();
@@ -142,12 +143,11 @@ public class Login extends javax.swing.JFrame {
     private void abrirSegunRol(Persona persona, List<Persona> personal) {
         javax.swing.JFrame ventana = switch (persona.getRol()) {
             case SOLICITANTE ->
-                new FormTicketSolicitante(persona, personal);
+                new FormTicketSolicitante( persona, personal, gestor );
             case TECNICO ->
                 new FormTicketTecnico(gestor, persona);
             case ADMIN ->
                 new FormPrincipal(gestor, persona);
-
         };
         ventana.setLocationRelativeTo(null);
         ventana.setVisible(true);

@@ -1,21 +1,45 @@
 package pe.edu.utp.incidentes.vista;
 
 import javax.swing.table.DefaultTableModel;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.swing.JOptionPane;
+
+import pe.edu.utp.incidentes.modelo.Persona;
+import pe.edu.utp.incidentes.modelo.Cliente;
+import pe.edu.utp.incidentes.modelo.TecnicoSoporte;
+import pe.edu.utp.incidentes.modelo.Rol;
+import pe.edu.utp.incidentes.modelo.TipoCliente;
+import pe.edu.utp.incidentes.modelo.Especialidad;
+import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.modelo.EstadoTicket;
+import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
  * Formulario de mantenimiento de usuarios y personal técnico. Permite
  * consultar, registrar, modificar y eliminar solicitantes (estudiantes,
- * docentes, administrativos), técnicos de soporte y administradores.
- * Lo usa el Administrador del sistema.
+ * docentes, administrativos), técnicos de soporte y administradores. Lo usa el
+ * Administrador del sistema.
  *
  * @author Julian
  */
 public class FormUsuarios extends javax.swing.JFrame {
 
-    /** Constructor del formulario. */
+    private final GestorSistema gestor;
+
+    // Constructor para el diseñador de NetBeans.
     public FormUsuarios() {
+        this(null);
+    }
+
+// Constructor utilizado por el sistema.
+    public FormUsuarios(GestorSistema gestor) {
+        this.gestor = gestor;
         initComponents();
         habilitarCamposPorRol();
+        if (gestor != null) {
+            cargarTabla(gestor.listarPersonal());
+        }
     }
 
     /**
@@ -90,20 +114,20 @@ public class FormUsuarios extends javax.swing.JFrame {
 
         txtId.setBackground(new java.awt.Color(223, 228, 238));
         txtId.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtId.setForeground(new java.awt.Color(223, 228, 238));
+        txtId.setForeground(new java.awt.Color(36, 41, 46));
         pnlDatos.add(txtId, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 10, 260, 26));
 
         lblRol.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblRol.setForeground(new java.awt.Color(38, 49, 68));
         lblRol.setText("Rol");
-        pnlDatos.add(lblRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 20, 105, 30));
+        pnlDatos.add(lblRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 10, 105, 30));
 
         cmbRol.setBackground(new java.awt.Color(223, 228, 238));
         cmbRol.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        cmbRol.setForeground(new java.awt.Color(223, 228, 238));
+        cmbRol.setForeground(new java.awt.Color(36, 41, 46));
         cmbRol.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "SOLICITANTE", "TECNICO", "ADMIN" }));
         cmbRol.addActionListener(this::cmbRolActionPerformed);
-        pnlDatos.add(cmbRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 20, 290, 26));
+        pnlDatos.add(cmbRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 10, 290, 26));
 
         lblNombre.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblNombre.setForeground(new java.awt.Color(38, 49, 68));
@@ -112,19 +136,19 @@ public class FormUsuarios extends javax.swing.JFrame {
 
         txtNombre.setBackground(new java.awt.Color(223, 228, 238));
         txtNombre.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtNombre.setForeground(new java.awt.Color(223, 228, 238));
+        txtNombre.setForeground(new java.awt.Color(36, 41, 46));
         pnlDatos.add(txtNombre, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 50, 260, 26));
 
         lblTipoCliente.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblTipoCliente.setForeground(new java.awt.Color(38, 49, 68));
         lblTipoCliente.setText("Tipo de cliente");
-        pnlDatos.add(lblTipoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 63, 105, 30));
+        pnlDatos.add(lblTipoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 50, 105, 30));
 
         cmbTipoCliente.setBackground(new java.awt.Color(223, 228, 238));
         cmbTipoCliente.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        cmbTipoCliente.setForeground(new java.awt.Color(223, 228, 238));
+        cmbTipoCliente.setForeground(new java.awt.Color(36, 41, 46));
         cmbTipoCliente.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "ESTUDIANTE", "DOCENTE", "ADMINISTRATIVO" }));
-        pnlDatos.add(cmbTipoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 60, 290, 26));
+        pnlDatos.add(cmbTipoCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 50, 290, 26));
 
         lblUsuario.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblUsuario.setForeground(new java.awt.Color(38, 49, 68));
@@ -133,19 +157,19 @@ public class FormUsuarios extends javax.swing.JFrame {
 
         txtUsuario.setBackground(new java.awt.Color(223, 228, 238));
         txtUsuario.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtUsuario.setForeground(new java.awt.Color(223, 228, 238));
+        txtUsuario.setForeground(new java.awt.Color(36, 41, 46));
         pnlDatos.add(txtUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 90, 260, 26));
 
         lblEspecialidad.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblEspecialidad.setForeground(new java.awt.Color(38, 49, 68));
         lblEspecialidad.setText("Especialidad");
-        pnlDatos.add(lblEspecialidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 110, 105, 30));
+        pnlDatos.add(lblEspecialidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 90, 105, 30));
 
         cmbEspecialidad.setBackground(new java.awt.Color(223, 228, 238));
         cmbEspecialidad.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        cmbEspecialidad.setForeground(new java.awt.Color(223, 228, 238));
-        cmbEspecialidad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "HARDWARE_REDES", "SERVICIOS", "CAMBIOS" }));
-        pnlDatos.add(cmbEspecialidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 110, 290, 26));
+        cmbEspecialidad.setForeground(new java.awt.Color(36, 41, 46));
+        cmbEspecialidad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "RED", "HARDWARE", "SOFTWARE" }));
+        pnlDatos.add(cmbEspecialidad, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 90, 290, 26));
 
         lblContrasena.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblContrasena.setForeground(new java.awt.Color(38, 49, 68));
@@ -154,21 +178,21 @@ public class FormUsuarios extends javax.swing.JFrame {
 
         pwdContrasena.setBackground(new java.awt.Color(223, 228, 238));
         pwdContrasena.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        pwdContrasena.setForeground(new java.awt.Color(223, 228, 238));
+        pwdContrasena.setForeground(new java.awt.Color(36, 41, 46));
         pnlDatos.add(pwdContrasena, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 130, 260, 26));
 
         lblCarga.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblCarga.setForeground(new java.awt.Color(38, 49, 68));
         lblCarga.setText("Carga actual");
-        pnlDatos.add(lblCarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 150, 105, 30));
+        pnlDatos.add(lblCarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 130, 105, 30));
 
         txtCarga.setEditable(false);
         txtCarga.setBackground(new java.awt.Color(223, 228, 238));
         txtCarga.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtCarga.setForeground(new java.awt.Color(223, 228, 238));
+        txtCarga.setForeground(new java.awt.Color(36, 41, 46));
         txtCarga.setText("0");
         txtCarga.setToolTipText("Tickets activos asignados (solo técnicos)");
-        pnlDatos.add(txtCarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 150, 290, 26));
+        pnlDatos.add(txtCarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(560, 130, 290, 26));
 
         lblCorreo.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblCorreo.setForeground(new java.awt.Color(38, 49, 68));
@@ -177,18 +201,18 @@ public class FormUsuarios extends javax.swing.JFrame {
 
         txtCorreo.setBackground(new java.awt.Color(223, 228, 238));
         txtCorreo.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        txtCorreo.setForeground(new java.awt.Color(223, 228, 238));
+        txtCorreo.setForeground(new java.awt.Color(36, 41, 46));
         pnlDatos.add(txtCorreo, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 170, 260, 26));
 
         pnlFondo.add(pnlDatos, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 65, 870, 215));
 
-        btnRegistrar.setBackground(new java.awt.Color(36, 41, 46));
+        btnRegistrar.setBackground(new java.awt.Color(38, 49, 68));
         btnRegistrar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnRegistrar.setForeground(new java.awt.Color(193, 204, 222));
         btnRegistrar.setText("Registrar");
         btnRegistrar.setToolTipText("Registrar un nuevo usuario");
         btnRegistrar.addActionListener(this::btnRegistrarActionPerformed);
-        pnlFondo.add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 290, 102, 34));
+        pnlFondo.add(btnRegistrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 300, 160, 34));
 
         btnModificar.setBackground(new java.awt.Color(36, 41, 46));
         btnModificar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -196,7 +220,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         btnModificar.setText("Modificar");
         btnModificar.setToolTipText("Guardar los cambios del usuario seleccionado");
         btnModificar.addActionListener(this::btnModificarActionPerformed);
-        pnlFondo.add(btnModificar, new org.netbeans.lib.awtextra.AbsoluteConstraints(127, 290, 102, 34));
+        pnlFondo.add(btnModificar, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 300, 150, 34));
 
         btnEliminar.setBackground(new java.awt.Color(108, 128, 150));
         btnEliminar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -204,7 +228,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         btnEliminar.setText("Eliminar");
         btnEliminar.setToolTipText("Eliminar el usuario seleccionado");
         btnEliminar.addActionListener(this::btnEliminarActionPerformed);
-        pnlFondo.add(btnEliminar, new org.netbeans.lib.awtextra.AbsoluteConstraints(239, 290, 94, 34));
+        pnlFondo.add(btnEliminar, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 300, 94, 34));
 
         btnLimpiar.setBackground(new java.awt.Color(223, 228, 238));
         btnLimpiar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -212,42 +236,42 @@ public class FormUsuarios extends javax.swing.JFrame {
         btnLimpiar.setText("Limpiar");
         btnLimpiar.setToolTipText("Limpiar los campos");
         btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
-        pnlFondo.add(btnLimpiar, new org.netbeans.lib.awtextra.AbsoluteConstraints(343, 290, 86, 34));
+        pnlFondo.add(btnLimpiar, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 300, 160, 34));
 
         lblBuscar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblBuscar.setForeground(new java.awt.Color(1, 62, 103));
         lblBuscar.setText("Buscar (nombre o usuario)");
-        pnlFondo.add(lblBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 340, 190, 30));
+        pnlFondo.add(lblBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 350, 190, 30));
 
         txtBuscar.setBackground(new java.awt.Color(223, 228, 238));
         txtBuscar.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
         txtBuscar.setForeground(new java.awt.Color(11, 19, 32));
-        pnlFondo.add(txtBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 340, 200, -1));
+        pnlFondo.add(txtBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 350, 200, -1));
 
         lblFiltroRol.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblFiltroRol.setForeground(new java.awt.Color(1, 62, 103));
         lblFiltroRol.setText("Rol");
-        pnlFondo.add(lblFiltroRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 340, 30, 30));
+        pnlFondo.add(lblFiltroRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 350, 30, 30));
 
         cmbFiltroRol.setBackground(new java.awt.Color(223, 228, 238));
         cmbFiltroRol.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
         cmbFiltroRol.setForeground(new java.awt.Color(11, 19, 32));
         cmbFiltroRol.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "TODOS", "SOLICITANTE", "TECNICO", "ADMIN" }));
-        pnlFondo.add(cmbFiltroRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 340, 150, 26));
+        pnlFondo.add(cmbFiltroRol, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 350, 150, 26));
 
         btnBuscar.setBackground(new java.awt.Color(193, 204, 222));
         btnBuscar.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnBuscar.setForeground(new java.awt.Color(38, 49, 68));
         btnBuscar.setText("Buscar");
         btnBuscar.addActionListener(this::btnBuscarActionPerformed);
-        pnlFondo.add(btnBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 340, 90, 30));
+        pnlFondo.add(btnBuscar, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 350, 90, 30));
 
         btnMostrarTodos.setBackground(new java.awt.Color(193, 204, 222));
         btnMostrarTodos.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnMostrarTodos.setForeground(new java.awt.Color(38, 49, 68));
         btnMostrarTodos.setText("Mostrar todos");
         btnMostrarTodos.addActionListener(this::btnMostrarTodosActionPerformed);
-        pnlFondo.add(btnMostrarTodos, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 340, 150, 30));
+        pnlFondo.add(btnMostrarTodos, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 350, 150, 30));
 
         tblPersonal.setBackground(new java.awt.Color(223, 228, 238));
         tblPersonal.setModel(new javax.swing.table.DefaultTableModel(
@@ -275,7 +299,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         });
         scrPersonal.setViewportView(tblPersonal);
 
-        pnlFondo.add(scrPersonal, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 380, 860, 240));
+        pnlFondo.add(scrPersonal, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 390, 860, 240));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -302,28 +326,118 @@ public class FormUsuarios extends javax.swing.JFrame {
         if (!validarCampos(true)) {
             return;
         }
-        // TODO: crear Cliente, TecnicoSoporte o Persona (ADMIN) según el rol y agregarlo al repositorio
-        Mensajes.pendiente(this, "Registrar usuario");
+        String id = txtId.getText().trim();
+        String usuario = txtUsuario.getText().trim();
+        String contrasena = new String(pwdContrasena.getPassword());
+
+        if (datosDuplicados(id, usuario, null)) {
+            Mensajes.advertencia(this, "El ID o nombre de usuario ya existe.");
+            return;
+        }
+        try {
+            Persona persona = crearPersona(contrasena);
+            if (gestor.registrarPersona(persona)) {
+                guardarXML();
+                cargarTabla(gestor.listarPersonal());
+                limpiarCampos();
+                Mensajes.info(this, "Usuario registrado correctamente.");
+            } else {
+                Mensajes.advertencia(this, "No se pudo registrar el usuario.");
+            }
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al registrar: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnRegistrarActionPerformed
 
     private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
         if (!hayUsuarioSeleccionado() || !validarCampos(false)) {
             return;
         }
-        // TODO: reemplazar en el repositorio los datos del usuario seleccionado
-        //       (si la contraseña está vacía, se conserva la anterior)
-        Mensajes.pendiente(this, "Modificar usuario");
+
+        String id = txtId.getText().trim();
+        String contrasena = new String(pwdContrasena.getPassword());
+        Persona anterior = gestor.buscarPersona(id);
+        if (anterior == null) {
+            Mensajes.advertencia(this, "No se encontró el usuario.");
+            return;
+        }
+
+        String usuario = txtUsuario.getText().trim();
+        if (datosDuplicados(id, usuario, id)) {
+            Mensajes.advertencia(this, "El nombre de usuario ya pertenece a otra persona.");
+            return;
+        }
+
+        try {
+            if (contrasena.isEmpty()) {
+                contrasena = anterior.getContrasena();
+            }
+            Persona actualizada = crearPersona(contrasena);
+            if (actualizada == null) {
+                return;
+            }
+            // No se permite cambiar el rol de un usuario.
+            if (actualizada.getRol() != anterior.getRol()) {
+                Mensajes.advertencia(this, "No se permite cambiar el rol del usuario.");
+                return;
+            }
+            // Conservar la carga del técnico anterior.
+            if (anterior instanceof TecnicoSoporte tecnicoAnterior && actualizada instanceof TecnicoSoporte tecnicoNuevo) {
+                tecnicoNuevo.setCargaActual(tecnicoAnterior.getCargaActual()
+                );
+            }
+            if (gestor.actualizarPersona(id, actualizada)) {
+                guardarXML();
+                cargarTabla(gestor.listarPersonal());
+                limpiarCampos();
+                Mensajes.info(this, "Usuario modificado correctamente.");
+            }
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al modificar: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnModificarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         if (!hayUsuarioSeleccionado()) {
             return;
         }
-        if (!Mensajes.confirmar(this, "¿Eliminar el usuario seleccionado?")) {
+
+        String id = txtId.getText().trim();
+        Persona persona = gestor.buscarPersona(id);
+        if (persona == null) {
+            Mensajes.advertencia(this,
+                    "No se encontró el usuario.");
             return;
         }
-        // TODO: eliminar del repositorio (validar que no tenga tickets activos asignados)
-        Mensajes.pendiente(this, "Eliminar usuario");
+
+        // Comprobar si tiene tickets activos relacionados
+        boolean tieneTicketsActivos = gestor.listarTickets()
+                .stream().anyMatch(ticket -> {
+                    boolean relacionado = id.equals(ticket.getIdSolicitante()) || id.equals(ticket.getIdTecnico());
+                    boolean activo = ticket.getEstado() == EstadoTicket.ABIERTO
+                            || ticket.getEstado() == EstadoTicket.EN_PROCESO
+                            || ticket.getEstado() == EstadoTicket.ESCALADO;
+                    return relacionado && activo;
+                });
+        if (tieneTicketsActivos) {
+            Mensajes.advertencia(this, "No se puede eliminar porque tiene tickets activos.");
+            return;
+        }
+        if (!Mensajes.confirmar(this,
+                "¿Está seguro de eliminar a " + persona.getNombre() + "?")) {
+            return;
+        }
+
+        try {
+            if (gestor.eliminarPersona(id)) {
+                guardarXML();
+                cargarTabla(gestor.listarPersonal());
+                limpiarCampos();
+                Mensajes.info(this, "Usuario eliminado correctamente.");
+            }
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al eliminar: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
@@ -331,29 +445,43 @@ public class FormUsuarios extends javax.swing.JFrame {
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        // TODO: filtrar con stream().filter(...) por nombre/usuario y por rol
-        Mensajes.pendiente(this, "Buscar usuarios");
+        String busqueda = txtBuscar.getText().trim().toLowerCase();
+        String rolSeleccionado = cmbFiltroRol.getSelectedItem().toString();
+        List<Persona> resultado = gestor.listarPersonal()
+                .stream()
+                .filter(persona -> {
+                    boolean coincideTexto = persona.getNombre().toLowerCase().contains(busqueda)
+                            || persona.getUsuario().toLowerCase().contains(busqueda);
+
+                    boolean coincideRol = rolSeleccionado.equals("TODOS")
+                            || persona.getRol().name().equals(rolSeleccionado);
+                    return coincideTexto && coincideRol;
+                })
+                .collect(Collectors.toList());
+        cargarTabla(resultado);
+        if (resultado.isEmpty()) {
+            Mensajes.info(this, "No se encontraron usuarios con esos criterios.");
+        }
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnMostrarTodosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMostrarTodosActionPerformed
         txtBuscar.setText("");
         cmbFiltroRol.setSelectedIndex(0);
-        // TODO: volver a llenar la tabla con todo el personal
-        Mensajes.pendiente(this, "Mostrar todos");
+        cargarTabla(gestor.listarPersonal());
     }//GEN-LAST:event_btnMostrarTodosActionPerformed
 
     private void tblPersonalMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPersonalMouseClicked
         cargarFilaSeleccionada();
     }//GEN-LAST:event_tblPersonalMouseClicked
 
-    // Habilita el tipo de cliente (SOLICITANTE) o la especialidad (TECNICO).
+    // Habilita el tipo de cliente (SOLICITANTE) o la especialidad (TECNICO)
     private void habilitarCamposPorRol() {
         int rol = cmbRol.getSelectedIndex();
         cmbTipoCliente.setEnabled(rol == 0);
         cmbEspecialidad.setEnabled(rol == 1);
     }
 
-    // Verifica que haya un usuario elegido en la tabla.
+    // Verifica que haya un usuario elegido en la tabla
     private boolean hayUsuarioSeleccionado() {
         if (tblPersonal.getSelectedRow() == -1) {
             Mensajes.advertencia(this, "Seleccione un usuario de la tabla.");
@@ -362,11 +490,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         return true;
     }
 
-    /**
-     * Valida los campos obligatorios.
-     * @param exigirContrasena true al registrar; al modificar puede quedar vacía
-     * @return true si los datos son correctos
-     */
+    // Valida los campos obligatorios.
     private boolean validarCampos(boolean exigirContrasena) {
         if (txtId.getText().trim().isEmpty()) {
             Mensajes.advertencia(this, "Ingrese el ID del usuario.");
@@ -397,7 +521,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         return true;
     }
 
-    // Deja todos los campos vacíos y quita la selección de la tabla.
+    // Deja todos los campos vacíos y quita la selección de la tabla
     private void limpiarCampos() {
         txtId.setText("");
         txtNombre.setText("");
@@ -413,7 +537,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         txtId.requestFocusInWindow();
     }
 
-    // Copia la fila elegida de la tabla a los campos (la contraseña nunca se muestra).
+    // Copia la fila elegida de la tabla a los campos (la contraseña nunca se muestra)
     private void cargarFilaSeleccionada() {
         int fila = tblPersonal.getSelectedRow();
         if (fila == -1) {
@@ -436,11 +560,80 @@ public class FormUsuarios extends javax.swing.JFrame {
         habilitarCamposPorRol();
     }
 
-    // Lee el texto de una celda del modelo (vacío si no hay valor).
+    // Lee el texto de una celda del modelo (vacío si no hay valor)
     private String texto(DefaultTableModel modelo, int fila, int columna) {
         Object valor = modelo.getValueAt(fila, columna);
         return (valor == null) ? "" : valor.toString();
     }
+
+    // Llena la tabla con la lista recibida.
+    private void cargarTabla(List<Persona> personas) {
+        DefaultTableModel modelo = (DefaultTableModel) tblPersonal.getModel();
+        modelo.setRowCount(0);
+        for (Persona persona : personas) {
+            String detalle = "";
+            if (persona instanceof Cliente cliente) {
+                detalle = cliente.getTipoCliente().name();
+            } else if (persona instanceof TecnicoSoporte tecnico) {
+                detalle = tecnico.getEspecialidad().name();
+            }
+            int carga = 0;
+            if (persona instanceof TecnicoSoporte tecnico) {
+                carga = tecnico.getCargaActual();
+            }
+            modelo.addRow(new Object[]{
+                persona.getId(),
+                persona.getNombre(),
+                persona.getUsuario(),
+                persona.getCorreo(),
+                persona.getRol().name(),
+                detalle, carga
+            });
+        }
+    }
+
+    // Construye el objeto correspondiente al rol seleccionado.
+    private Persona crearPersona(String contrasena) {
+        String id = txtId.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String usuario = txtUsuario.getText().trim();
+        String correo = txtCorreo.getText().trim();
+
+        Rol rol = Rol.valueOf(cmbRol.getSelectedItem().toString());
+        switch (rol) {
+            case SOLICITANTE -> {
+                TipoCliente tipo = TipoCliente.valueOf(cmbTipoCliente.getSelectedItem().toString());
+                return new Cliente(id, nombre, usuario, contrasena, correo, tipo);
+            }
+            case TECNICO -> {
+                Especialidad especialidad = Especialidad.valueOf(cmbEspecialidad.getSelectedItem().toString());
+                return new TecnicoSoporte(id, nombre, usuario, contrasena, correo, especialidad);
+            }
+            case ADMIN -> {
+                return new Persona(id, nombre, usuario, contrasena, correo, Rol.ADMIN);
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    // Comprueba que no exista otro registro con el mismo ID o usuario
+    private boolean datosDuplicados(String id, String usuario, String idExcluido) {
+        return gestor.listarPersonal().stream().anyMatch(persona -> {
+            boolean mismoRegistro = idExcluido != null && persona.getId().equals(idExcluido);
+            if (mismoRegistro) {
+                return false;
+            }
+            return persona.getId().equalsIgnoreCase(id) || persona.getUsuario().equalsIgnoreCase(usuario);
+        });
+    }
+
+    // Guarda los cambios en los archivos XML
+    private void guardarXML() throws Exception {
+        gestor.guardarCambios();
+    }
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscar;

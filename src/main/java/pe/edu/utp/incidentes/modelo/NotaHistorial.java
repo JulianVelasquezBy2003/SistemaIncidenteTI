@@ -31,7 +31,7 @@ public class NotaHistorial implements IXMLExportable {
     @Override
     public Element toXML(Document doc) {
         Element e = doc.createElement("nota");
-        e.setAttribute("fecha", UtilXML.fechaATexto(fecha));
+        e.setAttribute("fecha", ValidacionXML.fechaATexto(fecha));
         e.setAttribute("autor", autor == null ? "" : autor);
         e.setTextContent(texto == null ? "" : texto);
         return e;
@@ -39,7 +39,7 @@ public class NotaHistorial implements IXMLExportable {
 
     @Override
     public void fromXML(Element e) {
-        this.fecha = UtilXML.textoAFecha(e.getAttribute("fecha"));
+        this.fecha = ValidacionXML.textoAFecha(e.getAttribute("fecha"));
         this.autor = e.getAttribute("autor");
         this.texto = e.getTextContent().trim();
     }
@@ -55,6 +55,6 @@ public class NotaHistorial implements IXMLExportable {
 
     @Override
     public String toString() {
-        return UtilXML.fechaATexto(fecha).replace('T', ' ') + " [" + autor + "] " + texto;
+        return ValidacionXML.fechaATexto(fecha).replace('T', ' ') + " [" + autor + "] " + texto;
     }
 }

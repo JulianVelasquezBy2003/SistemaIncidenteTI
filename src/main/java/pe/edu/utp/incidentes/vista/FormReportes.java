@@ -9,33 +9,36 @@ import java.util.Map;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.modelo.Ticket;
 import pe.edu.utp.incidentes.modelo.Incidente;
 import pe.edu.utp.incidentes.modelo.CategoriaIncidente;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
- * Formulario de Reportes y Analítica Operativa. Muestra métricas calculadas con
- * la Streams API: incidentes resueltos por técnico, tiempo promedio de
+ * Formulario de Reportes y Analítica Operativa 
+ * Muestra métricas calculadas de incidentes resueltos por técnico, tiempo promedio de
  * resolución y distribución de fallas por categoría.
- *
- * @author Julian
+ * @author Angela
  */
 public class FormReportes extends javax.swing.JFrame {
 
+    //------------------- ATRIBUTO -------------------
     private GestorSistema gestor;
 
-// Constructor para el diseñador de NetBeans
+    //------------------- CONSTRUCTORES -------------------
     public FormReportes() {
         this(null);
     }
 
-// Constructor utilizado por el sistema.
+    // Constructor utilizado
     public FormReportes(GestorSistema gestor) {
         this.gestor = gestor;
         initComponents();
     }
 
+//------------------- EVENTOS -------------------
+    
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -294,7 +297,7 @@ public class FormReportes extends javax.swing.JFrame {
 
         try {
             // Obtener tickets según el filtro seleccionado.
-            List<TicketSoporte> tickets = obtenerTicketsFiltrados();
+            List<Ticket> tickets = obtenerTicketsFiltrados();
             // Generar los tres reportes.
             generarReportePorTecnico(tickets);
             generarReporteTiempoPromedio(tickets);
@@ -320,14 +323,17 @@ public class FormReportes extends javax.swing.JFrame {
         cmbFiltroTipo.setSelectedIndex(0);
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
-    // Elimina todas las filas de una tabla.
+    
+//------------------- METODOS -------------------
+    
+    // Elimina todas las filas de una tabla
     private void vaciarTabla(JTable tabla) {
         DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
         modelo.setRowCount(0);
     }
 
     // Obtiene los tickets según el tipo seleccionado
-    private List<TicketSoporte> obtenerTicketsFiltrados() {
+    private List<Ticket> obtenerTicketsFiltrados() {
         String filtro = cmbFiltroTipo.getSelectedItem().toString();
         return gestor.listarTickets()
                 .stream().filter(t -> filtro.equals("TODOS") || t.getTipo().equalsIgnoreCase(filtro.replace("_", "")))
@@ -335,13 +341,13 @@ public class FormReportes extends javax.swing.JFrame {
     }
 
     // Cuenta los tickets resueltos por cada técnico
-    private void generarReportePorTecnico(List<TicketSoporte> tickets) {
+    private void generarReportePorTecnico(List<Ticket> tickets) {
         DefaultTableModel modelo = (DefaultTableModel) tblPorTecnico.getModel();
         modelo.setRowCount(0);
         Map<String, Long> resultados = tickets.stream()
-                .filter(TicketSoporte::isResuelto)
+                .filter(Ticket::isResuelto)
                 .filter(t -> t.getIdTecnico() != null && !t.getIdTecnico().isBlank())
-                .collect(Collectors.groupingBy(TicketSoporte::getIdTecnico, Collectors.counting()));
+                .collect(Collectors.groupingBy(Ticket::getIdTecnico, Collectors.counting()));
 
         resultados.entrySet()
                 .stream()
@@ -356,25 +362,25 @@ public class FormReportes extends javax.swing.JFrame {
                 });
     }
 
-    // Calcula el tiempo promedio de resolución por tipo de ticket.
-    private void generarReporteTiempoPromedio(List<TicketSoporte> tickets) {
+    // Calcula el tiempo promedio de resolución por tipo de ticket
+    private void generarReporteTiempoPromedio(List<Ticket> tickets) {
         DefaultTableModel modelo = (DefaultTableModel) tblTiempoPromedio.getModel();
         modelo.setRowCount(0);
 
-        List<TicketSoporte> resueltos = tickets.stream()
-                .filter(TicketSoporte::isResuelto)
+        List<Ticket> resueltos = tickets.stream()
+                .filter(Ticket::isResuelto)
                 .filter(t -> t.getFechaCreacion() != null && t.getFechaResolucion() != null)
                 .collect(Collectors.toList());
 
-        // Agrupar por tipo y calcular el promedio en horas.
+        // Agrupar por tipo y calcular el promedio en horas
         Map<String, Double> promedios = resueltos.stream()
-                .collect(Collectors.groupingBy(TicketSoporte::getTipo,
+                .collect(Collectors.groupingBy(Ticket::getTipo,
                         Collectors.averagingDouble(t
                                 -> Duration.between(t.getFechaCreacion(), t.getFechaResolucion()).toMinutes() / 60.0)));
 
-        // Contar los tickets de cada tipo.
+        // Contar los tickets de cada tipo
         Map<String, Long> cantidades = resueltos.stream()
-                .collect(Collectors.groupingBy(TicketSoporte::getTipo, Collectors.counting()
+                .collect(Collectors.groupingBy(Ticket::getTipo, Collectors.counting()
                 ));
 
         promedios.entrySet()
@@ -391,7 +397,7 @@ public class FormReportes extends javax.swing.JFrame {
     }
 
     // Cuenta los incidentes por categoría
-    private void generarReportePorCategoria(List<TicketSoporte> tickets) {
+    private void generarReportePorCategoria(List<Ticket> tickets) {
         DefaultTableModel modelo = (DefaultTableModel) tblPorCategoria.getModel();
         modelo.setRowCount(0);
         List<Incidente> incidentes = tickets.stream()
@@ -400,7 +406,7 @@ public class FormReportes extends javax.swing.JFrame {
                 .filter(i -> i.getCategoria() != null)
                 .collect(Collectors.toList());
 
-        // Agrupar los incidentes por categoría.
+        // Agrupar los incidentes por categoría
         Map<CategoriaIncidente, Long> cantidades = incidentes.stream()
                 .collect(Collectors.groupingBy(
                         Incidente::getCategoria,
@@ -408,7 +414,7 @@ public class FormReportes extends javax.swing.JFrame {
                 ));
         long total = incidentes.size();
 
-        // Mostrar todas las categorías existentes.
+        // Mostrar todas las categorías existentes
         for (CategoriaIncidente categoria : CategoriaIncidente.values()) {
             long cantidad = cantidades.getOrDefault(categoria, 0L);
             double porcentaje = total > 0 ? cantidad * 100.0 / total : 0;
@@ -421,10 +427,10 @@ public class FormReportes extends javax.swing.JFrame {
     }
 
     // Actualiza los indicadores generales
-    private void actualizarIndicadores(List<TicketSoporte> tickets) {
+    private void actualizarIndicadores(List<Ticket> tickets) {
         long total = tickets.size();
         long resueltos = tickets.stream()
-                .filter(TicketSoporte::isResuelto).count();
+                .filter(Ticket::isResuelto).count();
 
         long criticos = tickets.stream()
                 .filter(Incidente.class::isInstance)
@@ -432,7 +438,7 @@ public class FormReportes extends javax.swing.JFrame {
                 .filter(Incidente::isCritico).count();
 
         double promedio = tickets.stream()
-                .filter(TicketSoporte::isResuelto)
+                .filter(Ticket::isResuelto)
                 .filter(t -> t.getFechaCreacion() != null && t.getFechaResolucion() != null)
                 .mapToDouble(t -> Duration.between(
                 t.getFechaCreacion(),

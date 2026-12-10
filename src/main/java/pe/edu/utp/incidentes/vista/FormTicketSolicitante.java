@@ -1,45 +1,38 @@
 package pe.edu.utp.incidentes.vista;
 
-import java.awt.GraphicsConfiguration;
-import java.awt.HeadlessException;
-import javax.swing.DefaultListModel;
-
 import java.util.List;
-import pe.edu.utp.incidentes.modelo.Persona;
+import javax.swing.DefaultListModel;
+import javax.swing.table.DefaultTableModel;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.stream.Collectors;
-import javax.swing.JOptionPane;
-import javax.swing.table.DefaultTableModel;
-import pe.edu.utp.incidentes.modelo.TicketSoporte;
+
+import pe.edu.utp.incidentes.modelo.Persona;
+import pe.edu.utp.incidentes.modelo.Ticket;
 import pe.edu.utp.incidentes.modelo.EstadoTicket;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
- * Formulario de Gestión de Tickets (casos). Permite registrar requerimientos
- * (Incidente, Solicitud de Servicio o Solicitud de Cambio), actualizar su
- * estado, asignar técnicos, registrar el diagnóstico, escalar y cerrar casos.
- * Los botones disponibles dependen del rol del usuario en sesión.
- *
- * @author Julian
+ * Permite registrar requerimientos (Incidente, Solicitud de Servicio o Solicitud de Cambio), 
+ * actualizar su estado, asignar técnicos, registrar el diagnóstico, escalar y cerrar casos
+ * @author Angela
  */
 public class FormTicketSolicitante extends javax.swing.JFrame {
 
+    //------------------- ATRIBUTOS -------------------
     private GestorSistema gestor;
     private DefaultListModel<String> modeloTicketsResueltos;
-
     // Usuario que inició sesión
     private Persona usuarioActual;
-
     // Personal del sistema (se necesitará para volver al Login)
     private List<Persona> personal;
-
-    // Constructor utilizado por el diseñador de NetBeans.
+    
+    
+    //------------------- CONSTRUCTORES -------------------
     public FormTicketSolicitante() {
         this(null, new java.util.ArrayList<>(), null);
     }
 
-    // Constructor compatible con el anterior.
     public FormTicketSolicitante(Persona usuarioActual, List<Persona> personal) {
         this(usuarioActual, personal, null);
     }
@@ -81,188 +74,11 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
             cargarTicketsResueltos();
         }
     }
+    
+    
+//------------------- EVENTOS -------------------
 
-    // Muestra en el encabezado el nombre del usuario en sesión
-    private void mostrarDatosDeSesion() {
-        if (usuarioActual == null) {
-            return; // modo diseñador
-        }
-        lblSesion.setText("Sesión: " + usuarioActual.getNombre());
-    }
-
-    // Carga los tickets pertenecientes al solicitante actual
-    private void cargarMisTickets() {
-        if (gestor == null || usuarioActual == null) {
-            return;
-        }
-
-        List<TicketSoporte> misTickets = gestor.listarTickets()
-                .stream()
-                .filter(t -> usuarioActual.getId().equals(
-                t.getIdSolicitante()))
-                .collect(Collectors.toList());
-        mostrarTicketsEnTabla(misTickets);
-    }
-
-    private void mostrarTicketsEnTabla(List<TicketSoporte> tickets) {
-        DefaultTableModel modelo = (DefaultTableModel) tblTickets.getModel();
-        modelo.setRowCount(0);
-        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-        for (TicketSoporte ticket : tickets) {
-            String tipo = ticket.getClass().getSimpleName();
-            String tecnico = "Sin asignar";
-            if (ticket.getIdTecnico() != null && !ticket.getIdTecnico().isBlank()) {
-                Persona persona = gestor.buscarPersona(ticket.getIdTecnico());
-                if (persona != null) {
-                    tecnico = persona.getNombre();
-                }
-            }
-
-            String fecha = ticket.getFechaCreacion() == null ? "-" : ticket.getFechaCreacion().format(formato);
-            modelo.addRow(new Object[]{
-                ticket.getCodigo(),
-                tipo,
-                ticket.getTitulo(),
-                ticket.getPrioridad(),
-                ticket.getEstado(),
-                tecnico,
-                fecha
-            });
-        }
-    }
-
-    // Filtra los tickets del solicitante actual
-    private void filtrarTickets() {
-        if (gestor == null || usuarioActual == null) {
-            return;
-        }
-        String busqueda = txtBusqueda.getText().trim().toLowerCase();
-        String tipo = cmbFiltroTipo1.getSelectedItem().toString();
-        String estado = cmbFiltroEstado1.getSelectedItem().toString();
-
-        List<TicketSoporte> resultado = gestor.listarTickets()
-                .stream()
-                .filter(t -> t.getIdSolicitante()
-                .equals(usuarioActual.getId()))
-                .filter(t -> t.getTitulo()
-                .toLowerCase().contains(busqueda))
-                .filter(t -> {
-                    String tipoReal = t.getClass().getSimpleName();
-
-                    boolean coincideTipo = tipo.equals("TODOS")
-                            || (tipo.equals("INCIDENTE") && tipoReal.equals("Incidente"))
-                            || (tipo.equals("SOLICITUD_SERVICIO") && tipoReal.equals("SolicitudServicio"))
-                            || (tipo.equals("SOLICITUD_CAMBIO") && tipoReal.equals("SolicitudCambio"));
-                    return coincideTipo;
-                })
-                .filter(t -> estado.equals("TODOS") || t.getEstado().name().equals(estado))
-                .collect(Collectors.toList());
-        mostrarTicketsEnTabla(resultado);
-    }
-
-    // Muestra la solución del ticket seleccionado
-    private void mostrarSolucionSeleccionada() {
-        String seleccionado = lstTicketsResueltos.getSelectedValue();
-        if (seleccionado == null) {
-            txaSolucion.setText("");
-            return;
-        }
-
-        String codigo = seleccionado.split(" \\| ", 2)[0];
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
-
-        if (ticket != null) {
-            String solucion = ticket.getSolucion();
-            if (solucion == null || solucion.isBlank()) {
-                txaSolucion.setText("El técnico no ha registrado una solución.");
-            } else {
-                txaSolucion.setText(solucion);
-            }
-        }
-    }
-
-    // Permite al solicitante confirmar y cerrar un caso resuelto.
-    private void cerrarCasoSeleccionado() {
-        if (gestor == null) {
-            return;
-        }
-
-        int fila = tblTickets.getSelectedRow();
-        if (fila < 0) {
-            Mensajes.advertencia(this, "Seleccione un ticket de la tabla.");
-            return;
-        }
-        String codigo = tblTickets.getValueAt(fila, 0).toString();
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
-
-        if (ticket == null) {
-            Mensajes.advertencia(this,
-                    "No se encontró el ticket.");
-            return;
-        }
-        if (!ticket.getIdSolicitante().equals(usuarioActual.getId())) {
-            Mensajes.advertencia(this, "No puede cerrar tickets de otros solicitantes.");
-            return;
-        }
-        if (ticket.getEstado() != EstadoTicket.RESUELTO) {
-            Mensajes.advertencia(this, "Solo puede cerrar tickets que estén RESUELTOS.");
-            return;
-        }
-        if (!Mensajes.confirmar(this, "¿Confirma que la solución fue satisfactoria?")) {
-            return;
-        }
-
-        try {
-            ticket.cambiarEstado(EstadoTicket.CERRADO);
-            gestor.registrarEvento(
-                    ticket.getCodigo(),
-                    usuarioActual.getNombre(),
-                    "CIERRE_SOLICITANTE",
-                    "El solicitante confirmó la solución y cerró el caso."
-            );
-            gestor.guardarCambios();
-            cargarMisTickets();
-            txaSolucion.setText("");
-            Mensajes.info(this, "El caso se cerró correctamente.");
-        } catch (Exception e) {
-            Mensajes.error(this, "No se pudo cerrar el caso: " + e.getMessage());
-        }
-    }
-
-    // Muestra los tickets pendientes ordenados por prioridad.
-    private void mostrarTicketsPorPrioridad() {
-        if (gestor == null || usuarioActual == null) {
-            return;
-        }
-
-        List<TicketSoporte> pendientes = gestor.listarTickets()
-                .stream()
-                .filter(t -> t.getIdSolicitante().equals(usuarioActual.getId()))
-                .filter(t -> t.getEstado() == EstadoTicket.ABIERTO || t.getEstado() == EstadoTicket.ESCALADO)
-                .sorted(Comparator.comparing(TicketSoporte::getPrioridad).reversed()
-                        .thenComparing(TicketSoporte::getFechaCreacion))
-                .collect(Collectors.toList());
-        mostrarTicketsEnTabla(pendientes);
-    }
-
-    // Carga los tickets resueltos del solicitante.
-    private void cargarTicketsResueltos() {
-        modeloTicketsResueltos.clear();
-        if (gestor == null || usuarioActual == null) {
-            return;
-        }
-        gestor.listarTickets()
-                .stream()
-                .filter(t -> usuarioActual.getId()
-                .equals(t.getIdSolicitante()))
-                .filter(t -> t.getEstado() == EstadoTicket.RESUELTO)
-                .forEach(t -> {
-                    String elemento = t.getCodigo() + " | " + t.getTitulo();
-                    modeloTicketsResueltos.addElement(elemento);
-                });
-        txaSolucion.setText("");
-    }
-
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -532,7 +348,7 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         }
 
         String codigo = seleccionado.split(" \\| ", 2)[0];
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
+        Ticket ticket = gestor.buscarTicket(codigo);
         if (ticket == null) {
             Mensajes.advertencia(this,
                     "No se encontró el ticket.");
@@ -573,7 +389,191 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnCerrarCasoActionPerformed
 
+    
+ //------------------- METODOS -------------------
+    
+    // Muestra en el encabezado el nombre del usuario en sesión
+    private void mostrarDatosDeSesion() {
+        if (usuarioActual == null) {
+            return; // modo diseñador
+        }
+        lblSesion.setText("Sesión: " + usuarioActual.getNombre());
+    }
 
+    // Carga los tickets pertenecientes al solicitante actual
+    private void cargarMisTickets() {
+        if (gestor == null || usuarioActual == null) {
+            return;
+        }
+
+        List<Ticket> misTickets = gestor.listarTickets()
+                .stream()
+                .filter(t -> usuarioActual.getId().equals(
+                t.getIdSolicitante()))
+                .collect(Collectors.toList());
+        mostrarTicketsEnTabla(misTickets);
+    }
+
+    private void mostrarTicketsEnTabla(List<Ticket> tickets) {
+        DefaultTableModel modelo = (DefaultTableModel) tblTickets.getModel();
+        modelo.setRowCount(0);
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        for (Ticket ticket : tickets) {
+            String tipo = ticket.getClass().getSimpleName();
+            String tecnico = "Sin asignar";
+            if (ticket.getIdTecnico() != null && !ticket.getIdTecnico().isBlank()) {
+                Persona persona = gestor.buscarPersona(ticket.getIdTecnico());
+                if (persona != null) {
+                    tecnico = persona.getNombre();
+                }
+            }
+
+            String fecha = ticket.getFechaCreacion() == null ? "-" : ticket.getFechaCreacion().format(formato);
+            modelo.addRow(new Object[]{
+                ticket.getCodigo(),
+                tipo,
+                ticket.getTitulo(),
+                ticket.getPrioridad(),
+                ticket.getEstado(),
+                tecnico,
+                fecha
+            });
+        }
+    }
+
+    // Filtra los tickets del solicitante actual
+    private void filtrarTickets() {
+        if (gestor == null || usuarioActual == null) {
+            return;
+        }
+        String busqueda = txtBusqueda.getText().trim().toLowerCase();
+        String tipo = cmbFiltroTipo1.getSelectedItem().toString();
+        String estado = cmbFiltroEstado1.getSelectedItem().toString();
+
+        List<Ticket> resultado = gestor.listarTickets()
+                .stream()
+                .filter(t -> t.getIdSolicitante()
+                .equals(usuarioActual.getId()))
+                .filter(t -> t.getTitulo()
+                .toLowerCase().contains(busqueda))
+                .filter(t -> {
+                    String tipoReal = t.getClass().getSimpleName();
+
+                    boolean coincideTipo = tipo.equals("TODOS")
+                            || (tipo.equals("INCIDENTE") && tipoReal.equals("Incidente"))
+                            || (tipo.equals("SOLICITUD_SERVICIO") && tipoReal.equals("SolicitudServicio"))
+                            || (tipo.equals("SOLICITUD_CAMBIO") && tipoReal.equals("SolicitudCambio"));
+                    return coincideTipo;
+                })
+                .filter(t -> estado.equals("TODOS") || t.getEstado().name().equals(estado))
+                .collect(Collectors.toList());
+        mostrarTicketsEnTabla(resultado);
+    }
+
+    // Muestra la solución del ticket seleccionado
+    private void mostrarSolucionSeleccionada() {
+        String seleccionado = lstTicketsResueltos.getSelectedValue();
+        if (seleccionado == null) {
+            txaSolucion.setText("");
+            return;
+        }
+
+        String codigo = seleccionado.split(" \\| ", 2)[0];
+        Ticket ticket = gestor.buscarTicket(codigo);
+
+        if (ticket != null) {
+            String solucion = ticket.getSolucion();
+            if (solucion == null || solucion.isBlank()) {
+                txaSolucion.setText("El técnico no ha registrado una solución.");
+            } else {
+                txaSolucion.setText(solucion);
+            }
+        }
+    }
+
+    // Permite al solicitante confirmar y cerrar un caso resuelto
+    private void cerrarCasoSeleccionado() {
+        if (gestor == null) {
+            return;
+        }
+
+        int fila = tblTickets.getSelectedRow();
+        if (fila < 0) {
+            Mensajes.advertencia(this, "Seleccione un ticket de la tabla.");
+            return;
+        }
+        String codigo = tblTickets.getValueAt(fila, 0).toString();
+        Ticket ticket = gestor.buscarTicket(codigo);
+
+        if (ticket == null) {
+            Mensajes.advertencia(this,
+                    "No se encontró el ticket.");
+            return;
+        }
+        if (!ticket.getIdSolicitante().equals(usuarioActual.getId())) {
+            Mensajes.advertencia(this, "No puede cerrar tickets de otros solicitantes.");
+            return;
+        }
+        if (ticket.getEstado() != EstadoTicket.RESUELTO) {
+            Mensajes.advertencia(this, "Solo puede cerrar tickets que estén RESUELTOS.");
+            return;
+        }
+        if (!Mensajes.confirmar(this, "¿Confirma que la solución fue satisfactoria?")) {
+            return;
+        }
+
+        try {
+            ticket.cambiarEstado(EstadoTicket.CERRADO);
+            gestor.registrarEvento(
+                    ticket.getCodigo(),
+                    usuarioActual.getNombre(),
+                    "CIERRE_SOLICITANTE",
+                    "El solicitante confirmó la solución y cerró el caso."
+            );
+            gestor.guardarCambios();
+            cargarMisTickets();
+            txaSolucion.setText("");
+            Mensajes.info(this, "El caso se cerró correctamente.");
+        } catch (Exception e) {
+            Mensajes.error(this, "No se pudo cerrar el caso: " + e.getMessage());
+        }
+    }
+
+    // Muestra los tickets pendientes ordenados por prioridad
+    private void mostrarTicketsPorPrioridad() {
+        if (gestor == null || usuarioActual == null) {
+            return;
+        }
+
+        List<Ticket> pendientes = gestor.listarTickets()
+                .stream()
+                .filter(t -> t.getIdSolicitante().equals(usuarioActual.getId()))
+                .filter(t -> t.getEstado() == EstadoTicket.ABIERTO || t.getEstado() == EstadoTicket.ESCALADO)
+                .sorted(Comparator.comparing(Ticket::getPrioridad).reversed()
+                        .thenComparing(Ticket::getFechaCreacion))
+                .collect(Collectors.toList());
+        mostrarTicketsEnTabla(pendientes);
+    }
+
+    // Carga los tickets resueltos del solicitante.
+    private void cargarTicketsResueltos() {
+        modeloTicketsResueltos.clear();
+        if (gestor == null || usuarioActual == null) {
+            return;
+        }
+        gestor.listarTickets()
+                .stream()
+                .filter(t -> usuarioActual.getId()
+                .equals(t.getIdSolicitante()))
+                .filter(t -> t.getEstado() == EstadoTicket.RESUELTO)
+                .forEach(t -> {
+                    String elemento = t.getCodigo() + " | " + t.getTitulo();
+                    modeloTicketsResueltos.addElement(elemento);
+                });
+        txaSolucion.setText("");
+    }
+
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCerrarCaso;
     private javax.swing.JButton btnCola;

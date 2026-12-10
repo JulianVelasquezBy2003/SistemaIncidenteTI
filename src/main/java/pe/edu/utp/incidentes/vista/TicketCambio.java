@@ -14,19 +14,16 @@ import pe.edu.utp.incidentes.modelo.NivelRiesgo;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
+ * Formulario para crear un ticket de Cambio
  * @author Angela
  */
 public class TicketCambio extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TicketCambio.class.getName());
-
+    //------------------- ATRIBUTOS -------------------
     private GestorSistema gestor;
     private Runnable alCrear;
-    private LocalDateTime ventanaMantenimiento;
 
-    /**
-     * Creates new form TicketCambio
-     */
+    //------------------- CONSTRUCTORES -------------------
     public TicketCambio() {
         this(null, null, null);
     }
@@ -48,95 +45,12 @@ public class TicketCambio extends javax.swing.JFrame {
 
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         txtFechaActual.setText(LocalDate.now().format(formato));
-        btnCrear3.addActionListener(e -> registrarCambio());
+        btnCrearTicket.addActionListener(e -> registrarCambio());
     }
 
+//------------------- EVENTOS -------------------
     
-// Registra una solicitud de cambio 
-private void registrarCambio() {
-    if (gestor == null) {
-        Mensajes.error(this, "No se recibió el gestor del sistema.");
-        return;
-    }
-    String titulo = txtTitulo.getText().trim();
-    String descripcion = txaDescripcion3.getText().trim();
-    String rollback = txaRollback.getText().trim();
-
-    if (titulo.isEmpty() || descripcion.isEmpty() || rollback.isEmpty()) {
-        Mensajes.advertencia(this,
-                "Complete el título, descripción y plan de rollback.");
-        return;
-    }
-
-    // Obtener la fecha y hora escritas en los JTextField.
-    LocalDateTime ventana = seleccionarVentanaMantenimiento();
-    if (ventana == null) {
-        return;
-    }
-
-    try {
-        String codigo = gestor.generarCodigoTicket();
-        Prioridad prioridad = Prioridad.valueOf( cmbPrioridad3.getSelectedItem().toString() );
-        NivelRiesgo riesgo = NivelRiesgo.valueOf( cmbRiesgo.getSelectedItem().toString() );
-        SolicitudCambio cambio = new SolicitudCambio(
-        codigo,
-        titulo,
-        descripcion,
-        prioridad,
-        txtCodigo.getText(),
-        riesgo,
-        rollback,
-        ventana
-);
-
-        if (gestor.registrarTicket(cambio)) {
-            gestor.guardarCambios();
-            Mensajes.info(this,
-                    "Solicitud de cambio registrada.\n"
-                    + "Código: " + codigo
-                    + "\nVentana de mantenimiento: "
-                    + ventana.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
-                    + "\nEvaluación: " + cambio.evaluarRiesgo()
-                    + "\nPendiente de aprobación.");
-            if (alCrear != null) {
-                alCrear.run();
-            }
-            dispose();
-        } else {
-            Mensajes.error(this, "No se pudo registrar la solicitud.");
-        }
-    } catch (Exception e) {
-        Mensajes.error(this,
-                "Error al registrar: " + e.getMessage());
-    }
-}
-
-
-    private LocalDateTime seleccionarVentanaMantenimiento() {
-        String fechaTexto = txtFechaMantenimiento.getText().trim();
-        String horaTexto = txtHoraMantenimiento.getText().trim();
-        if (fechaTexto.isEmpty() || horaTexto.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese la fecha y hora de mantenimiento.");
-            return null;
-        }
-
-        try {
-            DateTimeFormatter formato = DateTimeFormatter
-                    .ofPattern("dd/MM/uuuu HH:mm")
-                    .withResolverStyle(ResolverStyle.STRICT);
-            LocalDateTime ventana = LocalDateTime.parse(fechaTexto + " " + horaTexto, formato);
-
-            if (!ventana.isAfter(LocalDateTime.now())) {
-                JOptionPane.showMessageDialog(this, "La fecha y hora deben ser futuras.");
-                return null;
-            }
-            return ventana;
-        } catch (DateTimeParseException e) {
-            JOptionPane.showMessageDialog(this, "Formato incorrecto.\nFecha: dd/MM/yyyy\nHora: HH:mm");
-            return null;
-        }
-    }
-
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -151,7 +65,7 @@ private void registrarCambio() {
         txaDescripcion3 = new javax.swing.JTextArea();
         lblPrioridad3 = new javax.swing.JLabel();
         cmbPrioridad3 = new javax.swing.JComboBox<>();
-        btnCrear3 = new javax.swing.JButton();
+        btnCrearTicket = new javax.swing.JButton();
         jPanel4 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         jPanel5 = new javax.swing.JPanel();
@@ -203,12 +117,12 @@ private void registrarCambio() {
         cmbPrioridad3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "BAJA", "MEDIA", "ALTA" }));
         pnlDatos3.add(cmbPrioridad3, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 150, 150, 30));
 
-        btnCrear3.setBackground(new java.awt.Color(36, 41, 46));
-        btnCrear3.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
-        btnCrear3.setForeground(new java.awt.Color(193, 204, 222));
-        btnCrear3.setText("Crear ticket");
-        btnCrear3.setToolTipText("Registrar un nuevo requerimiento");
-        pnlDatos3.add(btnCrear3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 520, 160, 40));
+        btnCrearTicket.setBackground(new java.awt.Color(36, 41, 46));
+        btnCrearTicket.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
+        btnCrearTicket.setForeground(new java.awt.Color(193, 204, 222));
+        btnCrearTicket.setText("Crear ticket");
+        btnCrearTicket.setToolTipText("Registrar un nuevo requerimiento");
+        pnlDatos3.add(btnCrearTicket, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 520, 160, 40));
 
         jPanel4.setBackground(new java.awt.Color(108, 128, 150));
 
@@ -358,7 +272,6 @@ private void registrarCambio() {
         txtHoraMantenimiento.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
         txtHoraMantenimiento.setForeground(new java.awt.Color(36, 41, 46));
         txtHoraMantenimiento.setToolTipText("12:00");
-        txtHoraMantenimiento.addActionListener(this::txtHoraMantenimientoActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -410,13 +323,97 @@ private void registrarCambio() {
         dispose();
     }//GEN-LAST:event_btnCancelarActionPerformed
 
-    private void txtHoraMantenimientoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtHoraMantenimientoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtHoraMantenimientoActionPerformed
+    
+//------------------- METODOS -------------------
+    
+// Registra una solicitud de cambio 
+    private void registrarCambio() {
+        if (gestor == null) {
+            Mensajes.error(this, "No se recibió el gestor del sistema.");
+            return;
+        }
+        String titulo = txtTitulo.getText().trim();
+        String descripcion = txaDescripcion3.getText().trim();
+        String rollback = txaRollback.getText().trim();
+
+        if (titulo.isEmpty() || descripcion.isEmpty() || rollback.isEmpty()) {
+            Mensajes.advertencia(this,
+                    "Complete el título, descripción y plan de rollback.");
+            return;
+        }
+
+        // Obtener la fecha y hora escritas en los JTextField.
+        LocalDateTime ventana = seleccionarVentanaMantenimiento();
+        if (ventana == null) {
+            return;
+        }
+
+        try {
+            String codigo = gestor.generarCodigoTicket();
+            Prioridad prioridad = Prioridad.valueOf(cmbPrioridad3.getSelectedItem().toString());
+            NivelRiesgo riesgo = NivelRiesgo.valueOf(cmbRiesgo.getSelectedItem().toString());
+            SolicitudCambio cambio = new SolicitudCambio(
+                    codigo,
+                    titulo,
+                    descripcion,
+                    prioridad,
+                    txtCodigo.getText(),
+                    riesgo,
+                    rollback,
+                    ventana
+            );
+
+            if (gestor.registrarTicket(cambio)) {
+                gestor.guardarCambios();
+                Mensajes.info(this,
+                        "Solicitud de cambio registrada.\n"
+                        + "Código: " + codigo
+                        + "\nVentana de mantenimiento: "
+                        + ventana.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+                        + "\nEvaluación: " + cambio.evaluarRiesgo()
+                        + "\nPendiente de aprobación.");
+                if (alCrear != null) {
+                    alCrear.run();
+                }
+                dispose();
+            } else {
+                Mensajes.error(this, "No se pudo registrar la solicitud.");
+            }
+        } catch (Exception e) {
+            Mensajes.error(this,
+                    "Error al registrar: " + e.getMessage());
+        }
+    }
+
+    private LocalDateTime seleccionarVentanaMantenimiento() {
+        String fechaTexto = txtFechaMantenimiento.getText().trim();
+        String horaTexto = txtHoraMantenimiento.getText().trim();
+        if (fechaTexto.isEmpty() || horaTexto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese la fecha y hora de mantenimiento.");
+            return null;
+        }
+
+        try {
+            DateTimeFormatter formato = DateTimeFormatter
+                    .ofPattern("dd/MM/uuuu HH:mm")
+                    .withResolverStyle(ResolverStyle.STRICT);
+            LocalDateTime ventana = LocalDateTime.parse(fechaTexto + " " + horaTexto, formato);
+
+            if (!ventana.isAfter(LocalDateTime.now())) {
+                JOptionPane.showMessageDialog(this, "La fecha y hora deben ser futuras.");
+                return null;
+            }
+            return ventana;
+        } catch (DateTimeParseException e) {
+            JOptionPane.showMessageDialog(this, "Formato incorrecto.\nFecha: dd/MM/yyyy\nHora: HH:mm");
+            return null;
+        }
+    }
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancelar;
-    private javax.swing.JButton btnCrear3;
+    private javax.swing.JButton btnCrearTicket;
     private javax.swing.JComboBox<String> cmbPrioridad3;
     private javax.swing.JComboBox<String> cmbRiesgo;
     private javax.swing.JLabel jLabel4;

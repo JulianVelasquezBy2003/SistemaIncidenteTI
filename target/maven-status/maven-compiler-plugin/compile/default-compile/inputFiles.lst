@@ -1,37 +1,38 @@
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/SistemaIncidenteTI.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/interfaces/IEscalonable.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/interfaces/IXMLExportable.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/CategoriaIncidente.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/Cliente.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/Especialidad.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/EstadoTicket.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/EventoBitacora.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/Incidente.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/NivelRiesgo.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/NotaHistorial.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/Persona.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/Prioridad.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/Rol.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/SolicitudCambio.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/SolicitudServicio.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/TecnicoSoporte.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/TicketSoporte.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/TipoCliente.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/modelo/UtilXML.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/persistencia/GestorXML.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/repositorio/RepositorioTickets.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/servicio/GestorSistema.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/servicio/ServicioReportes.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/servicio/ServicioSLA.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/FormPrincipal.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/FormReportes.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/FormSLA.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/FormTicketSolicitante.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/FormTicketTecnico.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/FormUsuarios.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/Login.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/MantenimientoExtraordinario.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/Mensajes.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/TicketCambio.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/TicketIncidente.java
-/home/angel/Música/SistemaIncidenteTI (1)/SistemaIncidenteTI/src/main/java/pe/edu/utp/incidentes/vista/TicketServicio.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/SistemaIncidenteTI.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/interfaces/IEscalonable.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/interfaces/IXMLExportable.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/CategoriaIncidente.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/Cliente.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/Especialidad.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/EstadoTicket.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/HistorialBitacora.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/Incidente.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/NivelRiesgo.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/NotaHistorial.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/Persona.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/Prioridad.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/Rol.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/SolicitudCambio.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/SolicitudServicio.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/Tecnico.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/Ticket.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/TipoCliente.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/modelo/ValidacionXML.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/persistencia/GestorXML.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/repositorio/RepositorioTickets.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/servicio/GestorSistema.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/servicio/ServicioReportes.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/servicio/ServicioSLA.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/FormCierreLote.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/FormPrincipal.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/FormReportes.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/FormSLA.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/FormTicketSolicitante.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/FormTicketTecnico.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/FormUsuarios.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/Login.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/MantenimientoExtraordinario.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/Mensajes.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/TicketCambio.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/TicketIncidente.java
+/home/angel/Descargas/SistemaIncidenteTI-main/SistemaIncidenteTI-main/src/main/java/pe/edu/utp/incidentes/vista/TicketServicio.java

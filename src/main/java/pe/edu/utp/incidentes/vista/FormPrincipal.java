@@ -2,13 +2,17 @@ package pe.edu.utp.incidentes.vista;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
 
 import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.Rol;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
-import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.servicio.ServicioSLA;
+import pe.edu.utp.incidentes.modelo.Ticket;
+import pe.edu.utp.incidentes.modelo.SolicitudCambio;
 import pe.edu.utp.incidentes.modelo.SolicitudServicio;
 import pe.edu.utp.incidentes.modelo.EstadoTicket;
 
@@ -17,7 +21,7 @@ import pe.edu.utp.incidentes.modelo.EstadoTicket;
  * los demás formularios y habilita u oculta las opciones según el rol del
  * usuario que inició sesión (Solicitante, Técnico de Soporte o Administrador)
  *
- * @author Julian
+ * @author Angela
  */
 public class FormPrincipal extends javax.swing.JFrame {
 
@@ -29,6 +33,8 @@ public class FormPrincipal extends javax.swing.JFrame {
     private final List<javax.swing.JFrame> ventanasAbiertas = new ArrayList<>();
 
     private final GestorSistema gestor;
+    // Se usa para contar los tickets con el SLA vencido
+    private final ServicioSLA servicioSLA = new ServicioSLA();
     private DefaultListModel<String> modeloTicketsAprobar = new DefaultListModel<>();
     private DefaultListModel<String> modeloTodosTickets = new DefaultListModel<>();
 
@@ -47,7 +53,17 @@ public class FormPrincipal extends javax.swing.JFrame {
         aplicarPermisosPorRol();
         cargarTodosTickets();
         cargarSolicitudesAprobar();
+        // Al volver a esta ventana se actualizan las listas (otros formularios pudieron crear o cambiar tickets)
+        addWindowFocusListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowGainedFocus(java.awt.event.WindowEvent e) {
+                cargarTodosTickets();
+                cargarSolicitudesAprobar();
+            }
+        });
     }
+    
+ //------------------- EVENTOS -------------------
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -78,6 +94,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnReportes = new javax.swing.JButton();
         btnGuardarXML = new javax.swing.JButton();
         btnRecargarXML = new javax.swing.JButton();
+        btnCierreLote = new javax.swing.JButton();
         btnCerrarSesion = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -256,6 +273,13 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnRecargarXML.addActionListener(this::btnRecargarXMLActionPerformed);
         pnlFondo.add(btnRecargarXML, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 656, 180, 40));
 
+        btnCierreLote.setBackground(new java.awt.Color(36, 41, 46));
+        btnCierreLote.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnCierreLote.setForeground(new java.awt.Color(255, 255, 255));
+        btnCierreLote.setText("Cierre de lote");
+        btnCierreLote.addActionListener(this::btnCierreLoteActionPerformed);
+        pnlFondo.add(btnCierreLote, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 656, 180, 40));
+
         btnCerrarSesion.setBackground(new java.awt.Color(94, 96, 101));
         btnCerrarSesion.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnCerrarSesion.setForeground(new java.awt.Color(223, 228, 238));
@@ -350,6 +374,10 @@ public class FormPrincipal extends javax.swing.JFrame {
         recargarXML();
     }//GEN-LAST:event_btnRecargarXMLActionPerformed
 
+    private void btnCierreLoteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCierreLoteActionPerformed
+        mostrar(new FormCierreLote(gestor, usuarioActual));
+    }//GEN-LAST:event_btnCierreLoteActionPerformed
+
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
         cerrarSesion();
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
@@ -397,6 +425,9 @@ public class FormPrincipal extends javax.swing.JFrame {
         aprobarSolicitud();
     }//GEN-LAST:event_btnAprobarActionPerformed
 
+    
+//------------------- METODOS -------------------
+    
     // Muestra en el encabezado el nombre y el rol del usuario en sesión
     private void mostrarDatosDeSesion() {
         if (usuarioActual == null) {
@@ -423,49 +454,52 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnReportes.setEnabled(esAdmin);
         btnGuardarXML.setEnabled(esAdmin);
         btnRecargarXML.setEnabled(esAdmin);
+        // El cierre de lote es una función de supervisión del administrador
+        btnCierreLote.setEnabled(esAdmin);
         pnlResumen.setVisible(esAdmin || esTecnico);
-        // La aprobación de jefatura es exclusiva del administrador.
+        // La aprobación de jefatura es exclusiva del administrador
         jPanel1.setVisible(esAdmin);
     }
 
-    // Carga las solicitudes de servicio que necesitan aprobación.
+    /* Indica si el ticket es de un tipo que requiere aprobación (servicio o cambio
+    y si todavía no fue aprobado ni está resuelto o cerrado */
+    private boolean pendienteDeAprobacion(Ticket ticket) {
+        if (ticket == null || ticket.getEstado() == EstadoTicket.RESUELTO || ticket.getEstado() == EstadoTicket.CERRADO) {
+            return false;
+        }
+        if (ticket instanceof SolicitudServicio servicio) {
+            return !servicio.isAprobadaPorJefatura();
+        }
+        if (ticket instanceof SolicitudCambio cambio) {
+            return !cambio.isAprobado();
+        }
+        return false;
+    }
+
+    // Carga las solicitudes de servicio (jefatura) y de cambio (evaluación de riesgo) pendientes de aprobación
     private void cargarSolicitudesAprobar() {
         modeloTicketsAprobar.clear();
         if (gestor == null || usuarioActual == null || usuarioActual.getRol() != Rol.ADMIN) {
             return;
         }
-
-        List<TicketSoporte> tickets = gestor.listarTickets();
-        for (TicketSoporte ticket : tickets) {
-            if (ticket == null) {
-                continue;
-            }
-            // Solo se muestran solicitudes de servicio.
-            if (!(ticket instanceof SolicitudServicio solicitud)) {
-                continue;
-            }
-            // No mostrar solicitudes que ya fueron aprobadas
-            if (solicitud.isAprobadaPorJefatura()) {
-                continue;
-            }
-            // No mostrar solicitudes resueltas o cerradas
-            if (solicitud.getEstado() == EstadoTicket.RESUELTO || solicitud.getEstado() == EstadoTicket.CERRADO) {
-                continue;
-            }
-
-            String jefe = solicitud.getJefeAprobador();
-            if (jefe == null || jefe.isBlank()) {
-                jefe = "Sin jefe indicado";
-            }
-
-            String elemento = solicitud.getCodigo() + " | Jefe: " + jefe;
-            modeloTicketsAprobar.addElement(elemento);
-        }
-        // Habilitar el botón solamente si hay solicitudes pendientes.
+        gestor.listarTickets().stream()
+                .filter(this::pendienteDeAprobacion)
+                .forEach(ticket -> {
+                    String detalle;
+                    if (ticket instanceof SolicitudServicio servicio) {
+                        String jefe = servicio.getJefeAprobador();
+                        detalle = "Servicio | Jefe: " + ((jefe == null || jefe.isBlank()) ? "Sin jefe indicado" : jefe);
+                    } else {
+                        SolicitudCambio cambio = (SolicitudCambio) ticket;
+                        detalle = "Cambio | Riesgo: " + (cambio.getNivelRiesgo() == null ? "sin definir" : cambio.getNivelRiesgo());
+                    }
+                    modeloTicketsAprobar.addElement(ticket.getCodigo() + " | " + detalle);
+                });
+        // Habilita el botón solamente si hay solicitudes pendientes
         btnAprobar.setEnabled(!modeloTicketsAprobar.isEmpty());
     }
 
-    // Registra la aprobación de jefatura.
+    // Registra la aprobación de jefatura para solicitudes de servicio y evaluación de riesgo para cambios
     private void aprobarSolicitud() {
         if (gestor == null || usuarioActual == null || usuarioActual.getRol() != Rol.ADMIN) {
             JOptionPane.showMessageDialog(this, "Solo el administrador puede aprobar solicitudes.");
@@ -474,49 +508,58 @@ public class FormPrincipal extends javax.swing.JFrame {
 
         String seleccionado = lstTicketsAprobar.getSelectedValue();
         if (seleccionado == null) {
-            JOptionPane.showMessageDialog(this,
-                    "Selecciona una solicitud de la lista.");
+            JOptionPane.showMessageDialog(this, "Selecciona una solicitud de la lista.");
             return;
         }
-        // Obtener el código del ticket.
+        // Obtener el código del ticket
         String codigo = seleccionado.split(" \\| ")[0];
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
-        if (!(ticket instanceof SolicitudServicio solicitud)) {
-            JOptionPane.showMessageDialog(this, "La solicitud seleccionada ya no existe o no es válida.");
+        Ticket ticket = gestor.buscarTicket(codigo);
+        if (!pendienteDeAprobacion(ticket)) {
+            JOptionPane.showMessageDialog(this, "La solicitud ya fue aprobada, está cerrada o ya no existe.");
             cargarSolicitudesAprobar();
             return;
         }
 
-        if (solicitud.isAprobadaPorJefatura()) {
-            JOptionPane.showMessageDialog(this, "Esta solicitud ya fue aprobada.");
-            cargarSolicitudesAprobar();
-            return;
+        String mensaje;
+        String accion;
+        String detalle;
+        if (ticket instanceof SolicitudServicio servicio) {
+            String jefe = servicio.getJefeAprobador();
+            if (jefe == null || jefe.isBlank()) {
+                jefe = "Sin jefe indicado";
+            }
+            mensaje = "¿Deseas aprobar la solicitud de servicio " + codigo + "?\nJefe indicado: " + jefe;
+            accion = "APROBACION_JEFATURA";
+            detalle = "Solicitud aprobada. Jefe indicado: " + jefe;
+        } else {
+            SolicitudCambio cambio = (SolicitudCambio) ticket;
+            // Un cambio sin plan de rollback o sin nivel de riesgo no se puede evaluar ni aprobar
+            if (!cambio.tienePlanRollback() || cambio.getNivelRiesgo() == null) {
+                JOptionPane.showMessageDialog(this, "No se puede aprobar el cambio " + codigo + ": "
+                        + cambio.evaluarRiesgo(), "Evaluación de riesgo", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            String ventana = cambio.getVentanaMantenimiento() == null
+                    ? "(sin definir; el técnico deberá solicitarla)"
+                    : cambio.getVentanaMantenimiento().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+            mensaje = "¿Deseas aprobar el cambio " + codigo + "?\n" + cambio.evaluarRiesgo()
+                    + "\nPlan de rollback: " + cambio.getPlanRollback() + "\nVentana de mantenimiento: " + ventana;
+            accion = "APROBACION_CAMBIO";
+            detalle = "Cambio aprobado. " + cambio.evaluarRiesgo();
         }
 
-        if (solicitud.getEstado() == EstadoTicket.RESUELTO || solicitud.getEstado() == EstadoTicket.CERRADO) {
-            JOptionPane.showMessageDialog(this, "La solicitud ya está resuelta o cerrada.");
-            cargarSolicitudesAprobar();
-            return;
-        }
-
-        String jefe = solicitud.getJefeAprobador();
-        if (jefe == null || jefe.isBlank()) {
-            jefe = "Sin jefe indicado";
-        }
-
-        int confirmar = JOptionPane.showConfirmDialog(
-                this, "¿Deseas aprobar la solicitud " + codigo + "?\n" + "Jefe indicado: " + jefe,
-                "Aprobar solicitud", JOptionPane.YES_NO_OPTION);
-        if (confirmar != JOptionPane.YES_OPTION) {
+        if (JOptionPane.showConfirmDialog(this, mensaje, "Aprobar solicitud", JOptionPane.YES_NO_OPTION)
+                != JOptionPane.YES_OPTION) {
             return;
         }
 
         try {
-            solicitud.validarAprobacion(usuarioActual.getNombre());
-            gestor.registrarEvento(
-                    codigo, usuarioActual.getNombre(),
-                    "APROBACION_JEFATURA",
-                    "Solicitud aprobada. Jefe indicado: " + jefe);
+            if (ticket instanceof SolicitudServicio servicio) {
+                servicio.validarAprobacion(usuarioActual.getNombre());
+            } else {
+                ((SolicitudCambio) ticket).aprobar();
+            }
+            gestor.registrarEvento(codigo, usuarioActual.getNombre(), accion, detalle);
             gestor.guardarCambios();
             JOptionPane.showMessageDialog(this, "La solicitud " + codigo + " fue aprobada correctamente.");
             // Actualizar la lista para retirar la solicitud aprobada.
@@ -527,31 +570,48 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }
 
+    // Calcula las métricas del panel general: tickets activos, abiertos, escalados y con el SLA vencido
+    private void actualizarResumen() {
+        if (gestor == null) {
+            return;
+        }
+        List<Ticket> activos = gestor.listarTickets().stream()
+                .filter(t -> t != null && !t.isResuelto())
+                .collect(Collectors.toList());
+        Map<EstadoTicket, Long> porEstado = activos.stream()
+                .collect(Collectors.groupingBy(Ticket::getEstado, Collectors.counting()));
+        long vencidos = activos.stream()
+                .filter(t -> "VENCIDO".equals(servicioSLA.calcularEstadoSLA(t)))
+                .count();
+
+        lblTotalActivos.setText(String.valueOf(activos.size()));
+        lblAbiertos.setText(String.valueOf(porEstado.getOrDefault(EstadoTicket.ABIERTO, 0L)));
+        lblEscalados.setText(String.valueOf(porEstado.getOrDefault(EstadoTicket.ESCALADO, 0L)));
+        lblVencidos.setText(String.valueOf(vencidos));
+    }
+
     private void cargarTodosTickets() {
         modeloTodosTickets.clear();
         if (gestor == null) {
             return;
         }
 
-        for (TicketSoporte ticket : gestor.listarTickets()) {
+        for (Ticket ticket : gestor.listarTickets()) {
             if (ticket == null) {
                 continue;
             }
             modeloTodosTickets.addElement(
-                    ticket.getCodigo()
-                    + " | " + ticket.getTitulo()
-                    + " | " + ticket.getEstado()
+                    ticket.getCodigo() + " | " + ticket.getTitulo() + " | " + ticket.getEstado()
             );
         }
         lstTodosTickets.revalidate();
         lstTodosTickets.repaint();
-        //System.out.println("Todos los tickets: " + modeloTodosTickets.size());
+        // Los contadores se recalculan junto con la lista de tickets
+        actualizarResumen();
     }
 
-    /**
-     * Muestra un formulario hijo centrado sobre esta ventana. Se configura
-     * DISPOSE_ON_CLOSE para que cerrarlo NO termine todo el programa.
-     */
+    /* Muestra un formulario hijo centrado sobre esta ventana
+     Se configura DISPOSE_ON_CLOSE para que cerrarlo NO termine todo el programa */
     private void mostrar(javax.swing.JFrame formulario) {
         formulario.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         formulario.setLocationRelativeTo(this);
@@ -572,7 +632,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }
 
-    // Muestra el fomrulario de Usuarios
+    // Muestra el formulario de Usuarios
     private void abrirUsuarios() {
         mostrar(new FormUsuarios(gestor));
     }
@@ -590,6 +650,8 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
         mostrar(new FormReportes(gestor));
     }
+    
+    //------------------- PERSISTENCiA -------------------
 
     // Fuerza el volcado de los datos en memoria hacia los archivos XML
     private void guardarXML() {
@@ -616,7 +678,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                     + e.getMessage());
             return;
         }
-        // Los formularios abiertos muestran datos anteriores: se cierran
+        // Los formularios abiertos muestran datos anteriores
         ventanasAbiertas.forEach(javax.swing.JFrame::dispose);
         ventanasAbiertas.clear();
         personal = gestor.listarPersonal();
@@ -648,19 +710,12 @@ public class FormPrincipal extends javax.swing.JFrame {
         login.setVisible(true);
     }
 
-    // Sale del sistema.
-    private void salir() {
-        if (!Mensajes.confirmar(this, "¿Desea salir del sistema?")) {
-            return;
-        }
-        // antes de salir, exportar el estado actual a los archivos XML
-        Mensajes.salirGuardando(this, gestor);
-    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAprobar;
     private javax.swing.JButton btnCerrarSesion;
+    private javax.swing.JButton btnCierreLote;
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnGuardarXML;
     private javax.swing.JButton btnRecargarXML;

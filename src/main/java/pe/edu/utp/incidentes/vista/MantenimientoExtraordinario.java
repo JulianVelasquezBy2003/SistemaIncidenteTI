@@ -2,129 +2,46 @@ package pe.edu.utp.incidentes.vista;
 
 import javax.swing.JOptionPane;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import pe.edu.utp.incidentes.modelo.EstadoTicket;
+import pe.edu.utp.incidentes.modelo.SolicitudCambio;
 import java.time.LocalTime;
 import pe.edu.utp.incidentes.modelo.Persona;
-import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.modelo.Ticket;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
- *
+ * Deriva un ticket selecccionado de la tabla abriendo un una soliccitud de mantenimiento extraordinario
  * @author Angela
  */
 public class MantenimientoExtraordinario extends javax.swing.JFrame {
-
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MantenimientoExtraordinario.class.getName());
-
+    
+    //------------------- ATRIBUTOS -------------------
     private GestorSistema gestor;
     private Persona usuarioActual;
-    private TicketSoporte ticketActual;
+    private Ticket ticketActual;
 
-    /**
-     * Creates new form MantenimientoExtraordinario
-     */
-// Constructor utilizado por el diseñador de NetBeans.
+    //------------------- CONSTRUCTORES -------------------
     public MantenimientoExtraordinario() {
         initComponents();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
     }
 
-// Constructor utilizado desde FormTicketTecnico.
-    public MantenimientoExtraordinario(
-            GestorSistema gestor,
-            Persona usuarioActual,
-            TicketSoporte ticket) {
-
+    // Constructor utilizado
+    public MantenimientoExtraordinario( GestorSistema gestor, Persona usuarioActual, Ticket ticket) {
         initComponents();
-
         this.gestor = gestor;
         this.usuarioActual = usuarioActual;
         this.ticketActual = ticket;
-
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-
         lblCodigoTicket1.setText(ticket.getCodigo());
 
-        btnEnviarSolicitud.addActionListener(e -> registrarSolicitud());
     }
+    
+//------------------- EVENTOS -------------------
 
-    private void registrarSolicitud() {
-
-        if (gestor == null || usuarioActual == null || ticketActual == null) {
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo identificar el ticket o el usuario.");
-            return;
-        }
-
-        String motivo = textMotivoSolicitud.getText().trim();
-
-        if (motivo.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Debes escribir el motivo de la solicitud.");
-            return;
-        }
-
-        try {
-            String fecha = JOptionPane.showInputDialog(
-                    this,
-                    "Ingresa la fecha propuesta (AAAA-MM-DD):"
-            );
-
-            if (fecha == null || fecha.isBlank()) {
-                return;
-            }
-
-            String hora = JOptionPane.showInputDialog(
-                    this,
-                    "Ingresa la hora propuesta (HH:MM):"
-            );
-
-            if (hora == null || hora.isBlank()) {
-                return;
-            }
-
-            // Validar el formato de fecha y hora.
-            LocalDate.parse(fecha.trim());
-            LocalTime.parse(hora.trim());
-
-            lblFechaPropuesta.setText(fecha.trim());
-            lblHoraPropuesta.setText(hora.trim());
-
-            int confirmar = JOptionPane.showConfirmDialog(
-                    this,
-                    "¿Deseas enviar la solicitud de mantenimiento extraordinario?",
-                    "Confirmar solicitud",
-                    JOptionPane.YES_NO_OPTION
-            );
-
-            if (confirmar != JOptionPane.YES_OPTION) {
-                return;
-            }
-
-            gestor.registrarEvento(
-                    ticketActual.getCodigo(),
-                    usuarioActual.getNombre(),
-                    "MANTENIMIENTO_EXTRAORDINARIO",
-                    "Motivo: " + motivo
-                    + " | Fecha propuesta: " + fecha.trim()
-                    + " | Hora propuesta: " + hora.trim()
-            );
-
-            gestor.guardarCambios();
-
-            JOptionPane.showMessageDialog(this,
-                    "La solicitud de mantenimiento extraordinario fue enviada correctamente.");
-
-            dispose();
-
-        } catch (java.time.format.DateTimeParseException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Formato incorrecto. Fecha: AAAA-MM-DD. Hora: HH:MM.");
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Error al enviar la solicitud: " + ex.getMessage());
-        }
-    }
-
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -139,7 +56,7 @@ public class MantenimientoExtraordinario extends javax.swing.JFrame {
         lblSolicitando = new javax.swing.JLabel();
         lblCodigo = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
-        lblFechaPropuesta = new javax.swing.JLabel();
+        txtFechaPropuesta = new javax.swing.JTextField();
         lblMotivo = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         textMotivoSolicitud = new javax.swing.JTextArea();
@@ -148,9 +65,7 @@ public class MantenimientoExtraordinario extends javax.swing.JFrame {
         jPanel4 = new javax.swing.JPanel();
         lblCodigoTicket1 = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
-        lblHoraPropuesta = new javax.swing.JLabel();
-        btnCrear3 = new javax.swing.JButton();
-        btnCrear4 = new javax.swing.JButton();
+        txtHoraPropuesta = new javax.swing.JTextField();
         btnEnviarSolicitud = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -172,14 +87,15 @@ public class MantenimientoExtraordinario extends javax.swing.JFrame {
         lblCodigo.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblCodigo.setForeground(new java.awt.Color(38, 49, 68));
         lblCodigo.setText("Codigo del Ticket:");
-        jPanel1.add(lblCodigo, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 70, 130, 30));
+        jPanel1.add(lblCodigo, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 70, 130, 20));
 
         jPanel2.setBackground(new java.awt.Color(223, 228, 238));
         jPanel2.setForeground(new java.awt.Color(36, 41, 46));
 
-        lblFechaPropuesta.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        lblFechaPropuesta.setForeground(new java.awt.Color(36, 41, 46));
-        lblFechaPropuesta.setText("---");
+        txtFechaPropuesta.setBackground(new java.awt.Color(223, 228, 238));
+        txtFechaPropuesta.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
+        txtFechaPropuesta.setForeground(new java.awt.Color(36, 41, 46));
+        txtFechaPropuesta.setBorder(null);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -187,14 +103,14 @@ public class MantenimientoExtraordinario extends javax.swing.JFrame {
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblFechaPropuesta, javax.swing.GroupLayout.DEFAULT_SIZE, 218, Short.MAX_VALUE)
+                .addComponent(txtFechaPropuesta, javax.swing.GroupLayout.DEFAULT_SIZE, 218, Short.MAX_VALUE)
                 .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblFechaPropuesta)
+                .addComponent(txtFechaPropuesta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -215,13 +131,13 @@ public class MantenimientoExtraordinario extends javax.swing.JFrame {
 
         lblMotivo1.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblMotivo1.setForeground(new java.awt.Color(38, 49, 68));
-        lblMotivo1.setText("Fecha propuesta");
-        jPanel1.add(lblMotivo1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 270, 120, 30));
+        lblMotivo1.setText("Fecha propuesta (AAAA-MM-DD)");
+        jPanel1.add(lblMotivo1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 270, 230, 30));
 
         lblMotivo2.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblMotivo2.setForeground(new java.awt.Color(38, 49, 68));
-        lblMotivo2.setText("Hora propuesta");
-        jPanel1.add(lblMotivo2, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 270, 120, 30));
+        lblMotivo2.setText("Hora propuesta (HH:MM)");
+        jPanel1.add(lblMotivo2, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 270, 230, 30));
 
         jPanel4.setBackground(new java.awt.Color(223, 228, 238));
         jPanel4.setForeground(new java.awt.Color(36, 41, 46));
@@ -236,25 +152,26 @@ public class MantenimientoExtraordinario extends javax.swing.JFrame {
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblCodigoTicket1, javax.swing.GroupLayout.DEFAULT_SIZE, 118, Short.MAX_VALUE)
-                .addContainerGap())
+                .addComponent(lblCodigoTicket1, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(10, Short.MAX_VALUE))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblCodigoTicket1)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(lblCodigoTicket1, javax.swing.GroupLayout.DEFAULT_SIZE, 28, Short.MAX_VALUE)
+                .addContainerGap())
         );
 
-        jPanel1.add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 70, -1, -1));
+        jPanel1.add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 60, 110, 40));
 
         jPanel8.setBackground(new java.awt.Color(223, 228, 238));
         jPanel8.setForeground(new java.awt.Color(36, 41, 46));
 
-        lblHoraPropuesta.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
-        lblHoraPropuesta.setForeground(new java.awt.Color(36, 41, 46));
-        lblHoraPropuesta.setText("---");
+        txtHoraPropuesta.setBackground(new java.awt.Color(223, 228, 238));
+        txtHoraPropuesta.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
+        txtHoraPropuesta.setForeground(new java.awt.Color(36, 41, 46));
+        txtHoraPropuesta.setBorder(null);
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
         jPanel8.setLayout(jPanel8Layout);
@@ -262,32 +179,18 @@ public class MantenimientoExtraordinario extends javax.swing.JFrame {
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel8Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblHoraPropuesta, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtHoraPropuesta, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel8Layout.setVerticalGroup(
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel8Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblHoraPropuesta)
+                .addComponent(txtHoraPropuesta, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jPanel1.add(jPanel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 300, 224, -1));
-
-        btnCrear3.setBackground(new java.awt.Color(36, 41, 46));
-        btnCrear3.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
-        btnCrear3.setForeground(new java.awt.Color(193, 204, 222));
-        btnCrear3.setText("Crear ticket");
-        btnCrear3.setToolTipText("Registrar un nuevo requerimiento");
-        jPanel1.add(btnCrear3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 520, 160, 40));
-
-        btnCrear4.setBackground(new java.awt.Color(36, 41, 46));
-        btnCrear4.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
-        btnCrear4.setForeground(new java.awt.Color(193, 204, 222));
-        btnCrear4.setText("Crear ticket");
-        btnCrear4.setToolTipText("Registrar un nuevo requerimiento");
-        jPanel1.add(btnCrear4, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 520, 160, 40));
 
         btnEnviarSolicitud.setBackground(new java.awt.Color(36, 41, 46));
         btnEnviarSolicitud.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
@@ -312,56 +215,90 @@ public class MantenimientoExtraordinario extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEnviarSolicitudActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnviarSolicitudActionPerformed
-        // TODO add your handling code here:
+        registrarSolicitud();
     }//GEN-LAST:event_btnEnviarSolicitudActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+    
+//------------------- METODOS -------------------
+    
+    // Envía la solicitud de una ventana de mantenimiento extraordinaria
+    private void registrarSolicitud() {
+        if (gestor == null || usuarioActual == null || ticketActual == null) {
+            JOptionPane.showMessageDialog(this, "No se pudo identificar el ticket o el usuario.");
+            return;
         }
-        //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new MantenimientoExtraordinario().setVisible(true));
+        String motivo = textMotivoSolicitud.getText().trim();
+        if (motivo.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Debes escribir el motivo de la solicitud.");
+            textMotivoSolicitud.requestFocus();
+            return;
+        }
+
+        // Validar fecha y hora propuestas
+        LocalDateTime ventana;
+        try {
+            LocalDate fecha = LocalDate.parse(txtFechaPropuesta.getText().trim());
+            LocalTime hora = LocalTime.parse(txtHoraPropuesta.getText().trim());
+            ventana = LocalDateTime.of(fecha, hora);
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this, "Formato incorrecto. Fecha: AAAA-MM-DD (ej. 2026-12-20). Hora: HH:MM (ej. 22:30).");
+            return;
+        }
+        if (!ventana.isAfter(LocalDateTime.now())) {
+            JOptionPane.showMessageDialog(this, "La ventana de mantenimiento debe ser una fecha y hora futuras.");
+            return;
+        }
+
+        if (JOptionPane.showConfirmDialog(this,
+                "¿Enviar la solicitud de mantenimiento extraordinario para el ticket " + ticketActual.getCodigo()
+                + "?\nVentana propuesta: " + ventana.toLocalDate() + " " + ventana.toLocalTime()
+                + "\nEl ticket pasará a estado ESCALADO.",
+                "Confirmar solicitud", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            // La ventana propuesta se guarda en las solicitudes de cambio
+            if (ticketActual instanceof SolicitudCambio cambio) {
+                cambio.setVentanaMantenimiento(ventana);
+            }
+            // Pedir una ventana extraordinaria es una forma de escalar el caso
+            if (ticketActual.getEstado() != EstadoTicket.ESCALADO) {
+                ticketActual.escalar();
+                gestor.construirColaAtencion();
+            }
+            gestor.registrarEvento(ticketActual.getCodigo(), usuarioActual.getNombre(),
+                    "MANTENIMIENTO_EXTRAORDINARIO",
+                    "Motivo: " + motivo + " | Ventana propuesta: " + ventana.toLocalDate() + " " + ventana.toLocalTime());
+            gestor.guardarCambios();
+
+            JOptionPane.showMessageDialog(this, "La solicitud de mantenimiento extraordinario fue enviada correctamente.");
+            dispose();
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(this, "No se pudo enviar la solicitud: " + ex.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error al enviar la solicitud: " + ex.getMessage());
+        }
     }
-
+    
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnCrear3;
-    private javax.swing.JButton btnCrear4;
     private javax.swing.JButton btnEnviarSolicitud;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
-    private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblCodigo;
     private javax.swing.JLabel lblCodigoTicket1;
-    private javax.swing.JLabel lblCodigoTicket2;
-    private javax.swing.JLabel lblCodigoTicket3;
-    private javax.swing.JLabel lblFechaPropuesta;
-    private javax.swing.JLabel lblHoraPropuesta;
     private javax.swing.JLabel lblMotivo;
     private javax.swing.JLabel lblMotivo1;
     private javax.swing.JLabel lblMotivo2;
     private javax.swing.JLabel lblSolicitando;
     private javax.swing.JTextArea textMotivoSolicitud;
+    private javax.swing.JTextField txtFechaPropuesta;
+    private javax.swing.JTextField txtHoraPropuesta;
     // End of variables declaration//GEN-END:variables
 }

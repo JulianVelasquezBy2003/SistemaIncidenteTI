@@ -1,32 +1,25 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package pe.edu.utp.incidentes.vista;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import pe.edu.utp.incidentes.modelo.Persona;
 
+import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.Incidente;
 import pe.edu.utp.incidentes.modelo.CategoriaIncidente;
 import pe.edu.utp.incidentes.modelo.Prioridad;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
- *
- * @author angel
+ * Formulario para crear un ticket de Incidente
+ * @author Angela
  */
 public class TicketIncidente extends javax.swing.JFrame {
-
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TicketIncidente.class.getName());
-
+    
+    //------------------- ATRIBUTOS -------------------
     private GestorSistema gestor;
     private Runnable alCrear;
 
-    /**
-     * Creates new form TicketIncidente
-     */
+    //------------------- CONSTRUCTORES -------------------
     public TicketIncidente() {
         this(null, null, null);
     }
@@ -47,53 +40,12 @@ public class TicketIncidente extends javax.swing.JFrame {
         }
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         txtFechaActual.setText(LocalDate.now().format(formato));
-        btnCrear3.addActionListener(e -> registrarIncidente());
+        btnCrearTicket.addActionListener(e -> registrarIncidente());
     }
 
-    // Registra un nuevo incidente en el sistema.
-    private void registrarIncidente() {
-        if (gestor == null) {
-            Mensajes.error(this, "No se recibió el gestor del sistema.");
-            return;
-        }
+//------------------- EVENTOS -------------------
 
-        String titulo = txtTitulo.getText().trim();
-        String descripcion = txaDescripcion.getText().trim();
-
-        if (titulo.isEmpty() || descripcion.isEmpty()) {
-            Mensajes.advertencia(this, "Complete el título y la descripción.");
-            return;
-        }
-
-        try {
-            String codigo = gestor.generarCodigoTicket();
-            Prioridad prioridad = Prioridad.valueOf( cmbPrioridad.getSelectedItem().toString() );
-            CategoriaIncidente categoria = CategoriaIncidente.valueOf( cmbPrioridad2.getSelectedItem().toString());
-            boolean critico = chkCritico.isSelected();
-            Incidente incidente = new Incidente(
-                    codigo,
-                    titulo,
-                    descripcion,
-                    prioridad,
-                    txtCodigo.getText(),
-                    categoria,
-                    critico
-            );
-            if (gestor.registrarTicket(incidente)) {
-                gestor.guardarCambios();
-                Mensajes.info(this, "Incidente registrado correctamente.\nCódigo: " + codigo);
-                if (alCrear != null) {
-                    alCrear.run();
-                }
-                dispose();
-            } else {
-                Mensajes.error(this, "No se pudo registrar el incidente.");
-            }
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al registrar: " + e.getMessage());
-        }
-    }
-
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -119,7 +71,7 @@ public class TicketIncidente extends javax.swing.JFrame {
         lblTituloTicket = new javax.swing.JLabel();
         txtTitulo = new javax.swing.JTextField();
         chkCritico = new javax.swing.JCheckBox();
-        btnCrear3 = new javax.swing.JButton();
+        btnCrearTicket = new javax.swing.JButton();
         btnCancelar = new javax.swing.JButton();
         lblPrioridad2 = new javax.swing.JLabel();
         cmbPrioridad2 = new javax.swing.JComboBox<>();
@@ -247,12 +199,12 @@ public class TicketIncidente extends javax.swing.JFrame {
         chkCritico.setText("Incidente crítico");
         pnlDatos.add(chkCritico, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 160, 140, 30));
 
-        btnCrear3.setBackground(new java.awt.Color(36, 41, 46));
-        btnCrear3.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
-        btnCrear3.setForeground(new java.awt.Color(193, 204, 222));
-        btnCrear3.setText("Crear ticket");
-        btnCrear3.setToolTipText("Registrar un nuevo requerimiento");
-        pnlDatos.add(btnCrear3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 340, 160, 40));
+        btnCrearTicket.setBackground(new java.awt.Color(36, 41, 46));
+        btnCrearTicket.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
+        btnCrearTicket.setForeground(new java.awt.Color(193, 204, 222));
+        btnCrearTicket.setText("Crear ticket");
+        btnCrearTicket.setToolTipText("Registrar un nuevo requerimiento");
+        pnlDatos.add(btnCrearTicket, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 340, 160, 40));
 
         btnCancelar.setBackground(new java.awt.Color(223, 228, 238));
         btnCancelar.setFont(new java.awt.Font("Dialog", 0, 15)); // NOI18N
@@ -291,9 +243,56 @@ public class TicketIncidente extends javax.swing.JFrame {
         dispose();
     }//GEN-LAST:event_btnCancelarActionPerformed
 
+    
+//------------------- METODOS -------------------
+    
+    // Registra un nuevo incidente en el sistema
+    private void registrarIncidente() {
+        if (gestor == null) {
+            Mensajes.error(this, "No se recibió el gestor del sistema.");
+            return;
+        }
+
+        String titulo = txtTitulo.getText().trim();
+        String descripcion = txaDescripcion.getText().trim();
+        if (titulo.isEmpty() || descripcion.isEmpty()) {
+            Mensajes.advertencia(this, "Complete el título y la descripción.");
+            return;
+        }
+
+        try {
+            String codigo = gestor.generarCodigoTicket();
+            Prioridad prioridad = Prioridad.valueOf( cmbPrioridad.getSelectedItem().toString() );
+            CategoriaIncidente categoria = CategoriaIncidente.valueOf( cmbPrioridad2.getSelectedItem().toString());
+            boolean critico = chkCritico.isSelected();
+            Incidente incidente = new Incidente(
+                    codigo,
+                    titulo,
+                    descripcion,
+                    prioridad,
+                    txtCodigo.getText(),
+                    categoria,
+                    critico
+            );
+            if (gestor.registrarTicket(incidente)) {
+                gestor.guardarCambios();
+                Mensajes.info(this, "Incidente registrado correctamente.\nCódigo: " + codigo);
+                if (alCrear != null) {
+                    alCrear.run();
+                }
+                dispose();
+            } else {
+                Mensajes.error(this, "No se pudo registrar el incidente.");
+            }
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al registrar: " + e.getMessage());
+        }
+    }
+    
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancelar;
-    private javax.swing.JButton btnCrear3;
+    private javax.swing.JButton btnCrearTicket;
     private javax.swing.JCheckBox chkCritico;
     private javax.swing.JComboBox<String> cmbPrioridad;
     private javax.swing.JComboBox<String> cmbPrioridad2;

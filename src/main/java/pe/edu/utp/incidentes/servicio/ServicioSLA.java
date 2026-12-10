@@ -2,71 +2,91 @@ package pe.edu.utp.incidentes.servicio;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import pe.edu.utp.incidentes.modelo.Prioridad;
 import pe.edu.utp.incidentes.modelo.EstadoTicket;
-import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.modelo.Ticket;
 
 /**
- * Servicio de control de SLA. Los límites de horas por prioridad viven en
- * TicketSoporte (única fuente de verdad), de modo que excedeTiempoLimite() y
+ * Servicio de control de SLA. Los limites de horas por prioridad viven en
+ * Ticket (unica fuente de verdad), de modo que excedeTiempoLimite() y
  * este servicio siempre usan los mismos valores.
  *
- * @author Angela
+ * @author Julian
  */
 public class ServicioSLA {
 
-    // Porcentaje del límite a partir del cual un ticket se considera "por vencer"
+    //------------------- ATRIBUTOS Y CONFIGURACION -------------------
+    // Porcentaje del limite a partir del cual un ticket se considera "por vencer"
     private double porcentajePorVencer = 0.80;
 
-    // Devuelve el límite de horas según la prioridad
+    // Permite modificar el porcentaje de alerta
+    public void setPorcentajePorVencer(double porcentaje) {
+        if (porcentaje > 0 && porcentaje < 1) {
+            this.porcentajePorVencer = porcentaje;
+        }
+    }
+
+    //------------------- ADMINISTRACION DE LIMITES SLA -------------------
+    // Devuelve el limite de horas segun la prioridad
     public int obtenerLimite(Prioridad prioridad) {
         if (prioridad == null) {
             return 0;
         }
-        return TicketSoporte.getLimiteHoras(prioridad);
+        return Ticket.getLimiteHoras(prioridad);
     }
 
-    // Cambia los límites (en horas) de las tres prioridades
+    // Cambia los limites (en horas) de las tres prioridades
     public void actualizarLimites(int alta, int media, int baja) {
-        TicketSoporte.setLimiteHoras(Prioridad.ALTA, alta);
-        TicketSoporte.setLimiteHoras(Prioridad.MEDIA, media);
-        TicketSoporte.setLimiteHoras(Prioridad.BAJA, baja);
+        Ticket.setLimiteHoras(Prioridad.ALTA, alta);
+        Ticket.setLimiteHoras(Prioridad.MEDIA, media);
+        Ticket.setLimiteHoras(Prioridad.BAJA, baja);
     }
 
+
+    //-------------------CALCULO DEL ESTADO SLA -------------------
     // Calcula el estado del SLA de un ticket
-    public String calcularEstadoSLA(TicketSoporte ticket) {
+    public String calcularEstadoSLA(Ticket ticket) {
         if (ticket == null || ticket.getPrioridad() == null) {
             return "SIN DATOS";
         }
+
         int limite = obtenerLimite(ticket.getPrioridad());
         if (limite == 0) {
             return "SIN DATOS";
         }
+
         long horasTranscurridas = ticket.calcularHorasTranscurridas();
         if (horasTranscurridas >= limite) {
             return "VENCIDO";
         }
+
         if (horasTranscurridas >= limite * porcentajePorVencer) {
             return "POR VENCER";
         }
         return "EN PLAZO";
     }
 
-    // Escala los tickets cuyo SLA está vencido y devuelve los que se escalaron
-    public List<TicketSoporte> escalarVencidos(List<TicketSoporte> tickets) {
-        List<TicketSoporte> escalados = new ArrayList<>();
+    //------------------- ESCALACION DE TICKETS -------------------
+    // Escala los tickets cuyo SLA esta vencido y devuelve los que se escalaron
+    public List<Ticket> escalarVencidos(List<Ticket> tickets) {
+        List<Ticket> escalados = new ArrayList<>();
         if (tickets == null) {
             return escalados;
         }
-        for (TicketSoporte ticket : tickets) {
+        
+        for (Ticket ticket : tickets) {
             if (ticket == null) {
                 continue;
             }
             EstadoTicket estado = ticket.getEstado();
             // No volver a escalar tickets ya escalados ni los resueltos o cerrados
-            if (estado == EstadoTicket.ESCALADO || estado == EstadoTicket.RESUELTO || estado == EstadoTicket.CERRADO) {
+            if (estado == EstadoTicket.ESCALADO
+                    || estado == EstadoTicket.RESUELTO
+                    || estado == EstadoTicket.CERRADO) {
                 continue;
             }
+
             if (calcularEstadoSLA(ticket).equals("VENCIDO")) {
                 try {
                     ticket.escalar();
@@ -77,12 +97,5 @@ public class ServicioSLA {
             }
         }
         return escalados;
-    }
-
-    // Permite modificar el porcentaje de alerta
-    public void setPorcentajePorVencer(double porcentaje) {
-        if (porcentaje > 0 && porcentaje < 1) {
-            this.porcentajePorVencer = porcentaje;
-        }
     }
 }

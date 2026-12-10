@@ -5,26 +5,25 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 /**
- * Hereda de TicketSoporte, exige una evaluación de riesgos, un plan de rollback
- * y una ventana de mantenimiento, y no puede ejecutarse hasta ser aprobada
- *
+ * Hereda de Ticket, exige una evaluación de riesgos, un plan de rollback, 
+ * una ventana de mantenimiento, y no puede ejecutarse hasta ser aprobada
  * @author Julian
  */
-public class SolicitudCambio extends TicketSoporte {
+public class SolicitudCambio extends Ticket {
 
+    //------------------- ATRIBUTOS -------------------
     private NivelRiesgo nivelRiesgo;
     private String planRollback;
     private LocalDateTime ventanaMantenimiento;
     private boolean aprobado;
 
-    
-    // Constructor vacío, usado al reconstruir el ticket desde XML
+    //------------------- CONSTRUCTORES -------------------
     public SolicitudCambio() {
         super();
         this.planRollback = "";
-        
-    }
 
+    }
+    
     // Crea una solicitud de cambio nueva, pendiente de aprobación
     public SolicitudCambio(String codigo, String titulo, String descripcion, Prioridad prioridad,
             String idSolicitante, NivelRiesgo nivelRiesgo, String planRollback, LocalDateTime ventanaMantenimiento) {
@@ -34,6 +33,36 @@ public class SolicitudCambio extends TicketSoporte {
         this.planRollback = (planRollback == null) ? "" : planRollback;
         this.ventanaMantenimiento = ventanaMantenimiento;
         this.aprobado = false;
+    }
+
+    //------------------- GETTERS & SETTERS -------------------
+    public NivelRiesgo getNivelRiesgo() {
+        return nivelRiesgo;
+    }
+
+    public void setNivelRiesgo(NivelRiesgo nivelRiesgo) {
+        this.nivelRiesgo = nivelRiesgo;
+    }
+
+    public String getPlanRollback() {
+        return planRollback;
+    }
+
+    public void setPlanRollback(String planRollback) {
+        this.planRollback = (planRollback == null) ? "" : planRollback;
+    }
+
+    public LocalDateTime getVentanaMantenimiento() {
+        return ventanaMantenimiento;
+    }
+
+    public void setVentanaMantenimiento(LocalDateTime ventanaMantenimiento) {
+        this.ventanaMantenimiento = ventanaMantenimiento;
+    }
+
+     //------------------- METODOS -------------------
+    public boolean isAprobado() {
+        return aprobado;
     }
 
     // Indica si el cambio tiene un plan de rollback escrito
@@ -94,7 +123,7 @@ public class SolicitudCambio extends TicketSoporte {
     public String generarReporteEspecifico() {
         return String.format("SOLICITUD DE CAMBIO | Riesgo: %s | Ventana: %s | Aprobado: %s | Rollback: %s",
                 nivelRiesgo,
-                ventanaMantenimiento == null ? "(sin definir)" : UtilXML.fechaATexto(ventanaMantenimiento).replace('T', ' '),
+                ventanaMantenimiento == null ? "(sin definir)" : ValidacionXML.fechaATexto(ventanaMantenimiento).replace('T', ' '),
                 aprobado ? "Sí" : "No",
                 tienePlanRollback() ? planRollback : "(sin plan)");
     }
@@ -104,7 +133,7 @@ public class SolicitudCambio extends TicketSoporte {
         Element e = super.toXML(doc);
         agregarCampo(doc, e, "nivelRiesgo", nivelRiesgo == null ? "" : nivelRiesgo.name());
         agregarCampo(doc, e, "planRollback", planRollback);
-        agregarCampo(doc, e, "ventanaMantenimiento", UtilXML.fechaATexto(ventanaMantenimiento));
+        agregarCampo(doc, e, "ventanaMantenimiento", ValidacionXML.fechaATexto(ventanaMantenimiento));
         agregarCampo(doc, e, "aprobado", String.valueOf(aprobado));
         return e;
     }
@@ -112,38 +141,10 @@ public class SolicitudCambio extends TicketSoporte {
     @Override
     public void fromXML(Element e) {
         super.fromXML(e);
-        String riesgo = UtilXML.leerNodo(e, "nivelRiesgo");
+        String riesgo = ValidacionXML.leerNodo(e, "nivelRiesgo");
         this.nivelRiesgo = riesgo.isEmpty() ? NivelRiesgo.BAJO : NivelRiesgo.valueOf(riesgo);
-        this.planRollback = UtilXML.leerNodo(e, "planRollback");
-        this.ventanaMantenimiento = UtilXML.leerFecha(e, "ventanaMantenimiento");
-        this.aprobado = UtilXML.leerBoolean(e, "aprobado");
-    }
-
-    public NivelRiesgo getNivelRiesgo() {
-        return nivelRiesgo;
-    }
-
-    public void setNivelRiesgo(NivelRiesgo nivelRiesgo) {
-        this.nivelRiesgo = nivelRiesgo;
-    }
-
-    public String getPlanRollback() {
-        return planRollback;
-    }
-
-    public void setPlanRollback(String planRollback) {
-        this.planRollback = (planRollback == null) ? "" : planRollback;
-    }
-
-    public LocalDateTime getVentanaMantenimiento() {
-        return ventanaMantenimiento;
-    }
-
-    public void setVentanaMantenimiento(LocalDateTime ventanaMantenimiento) {
-        this.ventanaMantenimiento = ventanaMantenimiento;
-    }
-
-    public boolean isAprobado() {
-        return aprobado;
+        this.planRollback = ValidacionXML.leerNodo(e, "planRollback");
+        this.ventanaMantenimiento = ValidacionXML.leerFecha(e, "ventanaMantenimiento");
+        this.aprobado = ValidacionXML.leerBoolean(e, "aprobado");
     }
 }

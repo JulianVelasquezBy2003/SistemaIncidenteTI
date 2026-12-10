@@ -1,15 +1,13 @@
 package pe.edu.utp.incidentes.vista;
 
-import javax.swing.table.DefaultTableModel;
-
 import java.util.List;
 import javax.swing.JOptionPane;
+
 import pe.edu.utp.incidentes.modelo.EstadoTicket;
 import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.Rol;
-import pe.edu.utp.incidentes.modelo.SolicitudServicio;
-import pe.edu.utp.incidentes.modelo.TecnicoSoporte;
-import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.modelo.Tecnico;
+import pe.edu.utp.incidentes.modelo.Ticket;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /*
@@ -20,15 +18,16 @@ import pe.edu.utp.incidentes.servicio.GestorSistema;
  */
 public class FormTicketTecnico extends javax.swing.JFrame {
 
+     //------------------- ATRIBUTO -------------------
     private GestorSistema gestor;
-
     // Usuario en sesión (técnico o administrador)
     private final Persona usuarioActual;
     // Solo tiene valor si el usuario es un técnico; es null para el administrador
-    private final TecnicoSoporte tecnicoActual;
+    private final Tecnico tecnicoActual;
     private final List<Persona> personal;
 
-    // Constructor para el diseñador de NetBeans
+    
+    //------------------- CONSTRUCTORES -------------------
     public FormTicketTecnico() {
         this.gestor = null;
         this.usuarioActual = null;
@@ -37,12 +36,12 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         initComponents();
     }
 
-    // Constructor utilizado por el sistema
+    // Constructor utilizado
     public FormTicketTecnico(GestorSistema gestor, Persona usuarioActual) {
         this.gestor = gestor;
         this.usuarioActual = usuarioActual;
 
-        if (usuarioActual instanceof TecnicoSoporte tecnicoSoporte) {
+        if (usuarioActual instanceof Tecnico tecnicoSoporte) {
             this.tecnicoActual = tecnicoSoporte;
         } else {
             this.tecnicoActual = null;
@@ -52,19 +51,21 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         initComponents();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         if (usuarioActual != null) {
-            lblSesion.setText(
-                    "Sesión: " + usuarioActual.getNombre()
+            lblSesion.setText( "Sesión: " + usuarioActual.getNombre()
             );
         }
-
-        // Conectar todos los botones.
+        // Conectar todos los botones
         configurarEventos();
-        // Configurar botón Tomar Caso de la tabla.
+        // Configurar botón Tomar Caso de la tabla
         configurarColumnaTomarCaso();
-        // Cargar tickets.
+        // Cargar tickets
         cargarTickets();
     }
-
+    
+    
+//------------------- EVENTOS -------------------
+    
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -442,7 +443,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         String codigo = tblTickets.getModel()
                 .getValueAt(filaModelo, 0).toString();
 
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
+        Ticket ticket = gestor.buscarTicket(codigo);
 
         if (ticket == null) {
             JOptionPane.showMessageDialog(this,
@@ -475,75 +476,47 @@ public class FormTicketTecnico extends javax.swing.JFrame {
                         ticket
                 );
 
+        // Al cerrarse la ventana (el ticket pudo pasar a ESCALADO) se refresca la tabla
+        ventana.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                cargarTickets();
+            }
+        });
         ventana.setLocationRelativeTo(this);
         ventana.setVisible(true);
     }
-
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnAgregarNota;
-    private javax.swing.JButton btnCola;
-    private javax.swing.JButton btnEscalar;
-    private javax.swing.JButton btnFiltrar;
-    private javax.swing.JButton btnMantExtraordinario;
-    private javax.swing.JButton btnResolver;
-    private javax.swing.JCheckBox chkSoloMios;
-    private javax.swing.JComboBox<String> cmbFiltroEstado;
-    private javax.swing.JComboBox<String> cmbFiltroTipo;
-    private javax.swing.JTextField fieldBuscar;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JLabel lblFiltroEstado;
-    private javax.swing.JLabel lblFiltroTipo;
-    private javax.swing.JLabel lblNotas;
-    private javax.swing.JLabel lblSesion;
-    private javax.swing.JLabel lblSolucion;
-    private javax.swing.JLabel lblTitulo;
-    private javax.swing.JPanel pnlDiagnostico;
-    private javax.swing.JScrollPane scrNotas;
-    private javax.swing.JScrollPane scrSolucion;
-    private javax.swing.JScrollPane scrTickets;
-    private javax.swing.JTable tblTickets;
-    private javax.swing.JTextArea txaNotas;
-    private javax.swing.JTextArea txaSolucion;
-    // End of variables declaration//GEN-END:variables
-
+    
+    
+//------------------- METODOS -------------------
+    
     private void cargarTickets() {
         if (gestor == null) {
             return;
         }
-        List<pe.edu.utp.incidentes.modelo.TicketSoporte> tickets = new java.util.ArrayList<>(gestor.listarTickets());
-
+        List<pe.edu.utp.incidentes.modelo.Ticket> tickets = new java.util.ArrayList<>(gestor.listarTickets());
         // Filtro por tipo
         String tipo = cmbFiltroTipo.getSelectedItem().toString();
         if (!tipo.equals("TODOS")) {
             tickets.removeIf(t -> !obtenerTipo(t).equals(tipo));
         }
-
         // Filtro por estado
         String estado = cmbFiltroEstado.getSelectedItem().toString();
         if (!estado.equals("TODOS")) {
             tickets.removeIf(t -> !t.getEstado().name().equals(estado));
         }
-
         // Búsqueda por código o título
         String busqueda = fieldBuscar.getText().trim().toLowerCase();
-
         if (!busqueda.isEmpty()) {
             tickets.removeIf(t -> !t.getCodigo().toLowerCase().contains(busqueda) && !t.getTitulo().toLowerCase().contains(busqueda));
         }
-
         // Mostrar solamente los tickets del técnico actual
         if (chkSoloMios.isSelected() && tecnicoActual != null) {
             tickets.removeIf(t -> !tecnicoActual.getId().equals(t.getIdTecnico()));
         }
-
+        
         javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblTickets.getModel();
         modelo.setRowCount(0);
-
         for (var ticket : tickets) {
             modelo.addRow(new Object[]{
                 ticket.getCodigo(),
@@ -558,7 +531,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         }
     }
 
-    private String obtenerTipo(pe.edu.utp.incidentes.modelo.TicketSoporte ticket) {
+    private String obtenerTipo(pe.edu.utp.incidentes.modelo.Ticket ticket) {
         if (ticket instanceof pe.edu.utp.incidentes.modelo.Incidente) {
             return "INCIDENTE";
         }
@@ -575,27 +548,21 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         if (gestor == null) {
             return;
         }
-        List<pe.edu.utp.incidentes.modelo.TicketSoporte> tickets = new java.util.ArrayList<>(gestor.listarTickets());
-
+        List<pe.edu.utp.incidentes.modelo.Ticket> tickets = new java.util.ArrayList<>(gestor.listarTickets());
         tickets.removeIf(t -> t.getEstado() == pe.edu.utp.incidentes.modelo.EstadoTicket.RESUELTO
                 || t.getEstado() == pe.edu.utp.incidentes.modelo.EstadoTicket.CERRADO);
 
-        tickets.sort(java.util.Comparator.comparingInt((pe.edu.utp.incidentes.modelo.TicketSoporte t) -> {
+        tickets.sort(java.util.Comparator.comparingInt((pe.edu.utp.incidentes.modelo.Ticket t) -> {
             return switch (t.getPrioridad()) {
-                case ALTA ->
-                    1;
-                case MEDIA ->
-                    2;
-                case BAJA ->
-                    3;
-                default ->
-                    4;
+                case ALTA -> 1;
+                case MEDIA -> 2;
+                case BAJA -> 3;
+                default -> 4;
             };
-        }).thenComparing(pe.edu.utp.incidentes.modelo.TicketSoporte::getFechaCreacion));
+        }).thenComparing(pe.edu.utp.incidentes.modelo.Ticket::getFechaCreacion));
 
         javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tblTickets.getModel();
         modelo.setRowCount(0);
-
         for (var ticket : tickets) {
             modelo.addRow(new Object[]{
                 ticket.getCodigo(),
@@ -612,13 +579,11 @@ public class FormTicketTecnico extends javax.swing.JFrame {
 
     private void agregarNota() {
         if (gestor == null || usuarioActual == null) {
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo acceder al gestor o al usuario actual.");
+            JOptionPane.showMessageDialog(this, "No se pudo acceder al gestor o al usuario actual.");
             return;
         }
 
         int fila = tblTickets.getSelectedRow();
-
         if (fila == -1) {
             JOptionPane.showMessageDialog(this,
                     "Selecciona un ticket de la tabla.");
@@ -628,9 +593,8 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         int filaModelo = tblTickets.convertRowIndexToModel(fila);
         String codigo = tblTickets.getModel()
                 .getValueAt(filaModelo, 0).toString();
-
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
-
+        
+        Ticket ticket = gestor.buscarTicket(codigo);
         if (ticket == null) {
             JOptionPane.showMessageDialog(this,
                     "No se encontró el ticket seleccionado.");
@@ -638,7 +602,6 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         }
 
         String nota = txaNotas.getText().trim();
-
         if (nota.isEmpty()) {
             JOptionPane.showMessageDialog(this,
                     "Escribe una nota antes de agregarla.");
@@ -647,30 +610,24 @@ public class FormTicketTecnico extends javax.swing.JFrame {
 
         try {
             ticket.agregarNota(usuarioActual.getNombre(), nota);
-
             gestor.registrarEvento(
                     ticket.getCodigo(),
                     usuarioActual.getNombre(),
                     "NOTA_TECNICA",
                     "Se agregó una nota al historial del ticket."
             );
-
-            // Guardar inmediatamente los cambios en los XML.
+            // Guardar inmediatamente los cambios en los XML
             gestor.guardarCambios();
-
-            JOptionPane.showMessageDialog(this,
-                    "La nota se agregó y guardó correctamente.");
-
+            JOptionPane.showMessageDialog(this, "La nota se agregó y guardó correctamente.");
             txaNotas.setText("");
             cargarTickets();
-
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this,
                     "No se pudo guardar la nota: " + ex.getMessage());
         }
     }
 
-    // Registra la solución aplicada y guarda el ticket en XML.
+    // Registra la solución aplicada y guarda el ticket en XML
     private void resolverTicket() {
         if (gestor == null || usuarioActual == null) {
             JOptionPane.showMessageDialog(this, "No se pudo acceder al gestor o al usuario actual.");
@@ -685,8 +642,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
 
         int filaModelo = tblTickets.convertRowIndexToModel(fila);
         String codigo = tblTickets.getModel().getValueAt(filaModelo, 0).toString();
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
-
+        Ticket ticket = gestor.buscarTicket(codigo);
         if (ticket == null) {
             JOptionPane.showMessageDialog(this, "No se encontró el ticket seleccionado.");
             return;
@@ -696,7 +652,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
             return;
         }
 
-        // Validar que sea el técnico asignado o un administrador.
+        // Validar que sea el técnico asignado o un administrador
         boolean esAdmin = usuarioActual.getRol() == Rol.ADMIN;
         if (!esAdmin) {
             if (tecnicoActual == null
@@ -722,19 +678,19 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         }
 
         try {
-            // Guardar la solución.
+            // Guardar la solución
             ticket.setSolucion(solucion);
-            // Cambiar el estado.
+            // Cambiar el estado
             ticket.cambiarEstado(EstadoTicket.RESUELTO);
-            // Actualizar la carga del técnico asignado.
+            // Actualizar la carga del técnico asignado
             String idTecnico = ticket.getIdTecnico();
             if (idTecnico != null && !idTecnico.isEmpty()) {
-                TecnicoSoporte tecnico = gestor.buscarTecnico(idTecnico);
+                Tecnico tecnico = gestor.buscarTecnico(idTecnico);
                 if (tecnico != null) {
                     tecnico.disminuirCarga();
                 }
             }
-            // Registrar el evento en la bitácora.
+            // Registrar el evento en la bitácora
             gestor.registrarEvento(
                     codigo,
                     usuarioActual.getNombre(),
@@ -742,7 +698,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
                     "Solución aplicada: " + solucion
             );
 
-            // GUARDAR TODOS LOS CAMBIOS EN XML.
+            // Guarda todos los cambios en el XML
             gestor.guardarCambios();
             JOptionPane.showMessageDialog(this, "El ticket " + codigo + " fue resuelto y guardado correctamente.");
             // Limpiar los campos.
@@ -768,16 +724,16 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         }
         int filaModelo = tblTickets.convertRowIndexToModel(fila);
         String codigo = tblTickets.getModel().getValueAt(filaModelo, 0).toString();
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
+        Ticket ticket = gestor.buscarTicket(codigo);
         if (ticket == null) {
             JOptionPane.showMessageDialog(this, "No se encontró el ticket seleccionado.");
             return;
         }
 
         try {
-            // Escalar el ticket.
+            // Escala el ticket
             ticket.escalar();
-            // Registrar el evento en la bitácora.
+            // Registrar el evento en bitácora
             gestor.registrarEvento(
                     ticket.getCodigo(), usuarioActual.getNombre(),
                     "ESCALAMIENTO_TICKET", "El ticket fue escalado a un nivel superior."
@@ -796,7 +752,7 @@ public class FormTicketTecnico extends javax.swing.JFrame {
             return;
         }
 
-        TicketSoporte ticket = gestor.buscarTicket(codigo);
+        Ticket ticket = gestor.buscarTicket(codigo);
         if (ticket == null) {
             JOptionPane.showMessageDialog(this, "No se encontró el ticket.");
             return;
@@ -816,7 +772,6 @@ public class FormTicketTecnico extends javax.swing.JFrame {
         try {
             asignado = gestor.asignarTecnico(ticket, tecnicoActual);
         } catch (IllegalStateException ex) {
-            // Regla propia del tipo (p. ej. falta la aprobación de jefatura)
             JOptionPane.showMessageDialog(this, "No se puede tomar el caso: " + ex.getMessage());
             return;
         }
@@ -887,8 +842,40 @@ public class FormTicketTecnico extends javax.swing.JFrame {
                 return "Tomado";
             }
         });
-
         tblTickets.getColumnModel().getColumn(7).setPreferredWidth(110);
     }
+
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAgregarNota;
+    private javax.swing.JButton btnCola;
+    private javax.swing.JButton btnEscalar;
+    private javax.swing.JButton btnFiltrar;
+    private javax.swing.JButton btnMantExtraordinario;
+    private javax.swing.JButton btnResolver;
+    private javax.swing.JCheckBox chkSoloMios;
+    private javax.swing.JComboBox<String> cmbFiltroEstado;
+    private javax.swing.JComboBox<String> cmbFiltroTipo;
+    private javax.swing.JTextField fieldBuscar;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JLabel lblFiltroEstado;
+    private javax.swing.JLabel lblFiltroTipo;
+    private javax.swing.JLabel lblNotas;
+    private javax.swing.JLabel lblSesion;
+    private javax.swing.JLabel lblSolucion;
+    private javax.swing.JLabel lblTitulo;
+    private javax.swing.JPanel pnlDiagnostico;
+    private javax.swing.JScrollPane scrNotas;
+    private javax.swing.JScrollPane scrSolucion;
+    private javax.swing.JScrollPane scrTickets;
+    private javax.swing.JTable tblTickets;
+    private javax.swing.JTextArea txaNotas;
+    private javax.swing.JTextArea txaSolucion;
+    // End of variables declaration//GEN-END:variables
+
 
 }

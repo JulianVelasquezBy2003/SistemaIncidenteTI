@@ -1,2 +1,2 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<configuracionSLA alta="4" media="24" baja="72"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<configuracionSLA alta="4" baja="72" media="24"/>

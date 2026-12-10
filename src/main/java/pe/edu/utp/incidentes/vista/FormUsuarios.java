@@ -3,36 +3,32 @@ package pe.edu.utp.incidentes.vista;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.swing.JOptionPane;
 
 import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.Cliente;
-import pe.edu.utp.incidentes.modelo.TecnicoSoporte;
+import pe.edu.utp.incidentes.modelo.Tecnico;
 import pe.edu.utp.incidentes.modelo.Rol;
 import pe.edu.utp.incidentes.modelo.TipoCliente;
 import pe.edu.utp.incidentes.modelo.Especialidad;
-import pe.edu.utp.incidentes.modelo.TicketSoporte;
 import pe.edu.utp.incidentes.modelo.EstadoTicket;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
- * Formulario de mantenimiento de usuarios y personal técnico. Permite
- * consultar, registrar, modificar y eliminar solicitantes (estudiantes,
- * docentes, administrativos), técnicos de soporte y administradores. Lo usa el
- * Administrador del sistema.
- *
- * @author Julian
+ * Permite consultar, registrar, modificar y eliminar solicitantes (estudiantes,docentes, administrativos), 
+ * técnicos de soporte y administradores. Lo usa el Administrador del sistema.
+ * @author Angela
  */
 public class FormUsuarios extends javax.swing.JFrame {
-
+    
+    //------------------- ATRIBUTO -------------------
     private final GestorSistema gestor;
 
-    // Constructor para el diseñador de NetBeans.
+    //------------------- CONSTRUCTORES -------------------
     public FormUsuarios() {
         this(null);
     }
 
-// Constructor utilizado por el sistema.
+// Constructor utilizado 
     public FormUsuarios(GestorSistema gestor) {
         this.gestor = gestor;
         initComponents();
@@ -41,7 +37,10 @@ public class FormUsuarios extends javax.swing.JFrame {
             cargarTabla(gestor.listarPersonal());
         }
     }
+    
+//------------------- EVENTOS -------------------
 
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -382,7 +381,7 @@ public class FormUsuarios extends javax.swing.JFrame {
                 return;
             }
             // Conservar la carga del técnico anterior.
-            if (anterior instanceof TecnicoSoporte tecnicoAnterior && actualizada instanceof TecnicoSoporte tecnicoNuevo) {
+            if (anterior instanceof Tecnico tecnicoAnterior && actualizada instanceof Tecnico tecnicoNuevo) {
                 tecnicoNuevo.setCargaActual(tecnicoAnterior.getCargaActual()
                 );
             }
@@ -474,6 +473,9 @@ public class FormUsuarios extends javax.swing.JFrame {
         cargarFilaSeleccionada();
     }//GEN-LAST:event_tblPersonalMouseClicked
 
+    
+//------------------- METODOS -------------------
+    
     // Habilita el tipo de cliente (SOLICITANTE) o la especialidad (TECNICO)
     private void habilitarCamposPorRol() {
         int rol = cmbRol.getSelectedIndex();
@@ -490,7 +492,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         return true;
     }
 
-    // Valida los campos obligatorios.
+    // Valida los campos obligatorios
     private boolean validarCampos(boolean exigirContrasena) {
         if (txtId.getText().trim().isEmpty()) {
             Mensajes.advertencia(this, "Ingrese el ID del usuario.");
@@ -566,7 +568,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         return (valor == null) ? "" : valor.toString();
     }
 
-    // Llena la tabla con la lista recibida.
+    // Llena la tabla con la lista recibida
     private void cargarTabla(List<Persona> personas) {
         DefaultTableModel modelo = (DefaultTableModel) tblPersonal.getModel();
         modelo.setRowCount(0);
@@ -574,11 +576,11 @@ public class FormUsuarios extends javax.swing.JFrame {
             String detalle = "";
             if (persona instanceof Cliente cliente) {
                 detalle = cliente.getTipoCliente().name();
-            } else if (persona instanceof TecnicoSoporte tecnico) {
+            } else if (persona instanceof Tecnico tecnico) {
                 detalle = tecnico.getEspecialidad().name();
             }
             int carga = 0;
-            if (persona instanceof TecnicoSoporte tecnico) {
+            if (persona instanceof Tecnico tecnico) {
                 carga = tecnico.getCargaActual();
             }
             modelo.addRow(new Object[]{
@@ -592,7 +594,7 @@ public class FormUsuarios extends javax.swing.JFrame {
         }
     }
 
-    // Construye el objeto correspondiente al rol seleccionado.
+    // Construye el objeto del rol seleccionado
     private Persona crearPersona(String contrasena) {
         String id = txtId.getText().trim();
         String nombre = txtNombre.getText().trim();
@@ -607,7 +609,7 @@ public class FormUsuarios extends javax.swing.JFrame {
             }
             case TECNICO -> {
                 Especialidad especialidad = Especialidad.valueOf(cmbEspecialidad.getSelectedItem().toString());
-                return new TecnicoSoporte(id, nombre, usuario, contrasena, correo, especialidad);
+                return new Tecnico(id, nombre, usuario, contrasena, correo, especialidad);
             }
             case ADMIN -> {
                 return new Persona(id, nombre, usuario, contrasena, correo, Rol.ADMIN);

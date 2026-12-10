@@ -12,19 +12,18 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.Prioridad;
-import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.modelo.Ticket;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 import pe.edu.utp.incidentes.servicio.ServicioSLA;
 
 /**
- * Formulario de Control de SLAs y Prioridades. Compara el tiempo transcurrido
- * de cada ticket con el límite permitido según su prioridad, muestra alertas
- * y permite escalar los tickets cuyo plazo venció.
- *
+ * Compara el tiempo transcurrido de cada ticket con el límite permitido según su prioridad, 
+ * muestra alertas y permite escalar los tickets cuyo plazo venció
  * @author Julian
  */
 public class FormSLA extends javax.swing.JFrame {
 
+    //------------------- ATRIBUTO -------------------
     // Cada cuánto se revisan los plazos automáticamente (1 minuto)
     private static final int INTERVALO_REVISION_MS = 60_000;
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -34,12 +33,7 @@ public class FormSLA extends javax.swing.JFrame {
     private final ServicioSLA servicioSLA = new ServicioSLA();
     private final Timer temporizador;
 
-    /**
-     * Constructor del formulario.
-     *
-     * @param gestor gestor del sistema con los tickets en memoria
-     * @param usuarioActual usuario que inició sesión (para la bitácora)
-     */
+    //------------------- CONSTRUCTOR -------------------
     public FormSLA(GestorSistema gestor, Persona usuarioActual) {
         this.gestor = gestor;
         this.usuarioActual = usuarioActual;
@@ -52,120 +46,10 @@ public class FormSLA extends javax.swing.JFrame {
         revisionAutomatica();
     }
 
-    // Detiene el temporizador al cerrar la ventana
-    @Override
-    public void dispose() {
-        if (temporizador != null) {
-            temporizador.stop();
-        }
-        super.dispose();
-    }
+    
+//------------------- EVENTOS -------------------
 
-    // Carga en los campos de texto los límites vigentes
-    private void mostrarLimitesActuales() {
-        txtLimiteAlta.setText(String.valueOf(servicioSLA.obtenerLimite(Prioridad.ALTA)));
-        txtLimiteMedia.setText(String.valueOf(servicioSLA.obtenerLimite(Prioridad.MEDIA)));
-        txtLimiteBaja.setText(String.valueOf(servicioSLA.obtenerLimite(Prioridad.BAJA)));
-    }
-
-    // Pinta la columna "Estado SLA" según el nivel de alerta
-    private void configurarRenderizadoEstadoSLA() {
-        tblSLA.getColumnModel().getColumn(8).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable tabla, Object valor, boolean sel,
-                    boolean foco, int fila, int col) {
-                Component c = super.getTableCellRendererComponent(tabla, valor, sel, foco, fila, col);
-                if (!sel) {
-                    String estado = String.valueOf(valor);
-                    c.setBackground(switch (estado) {
-                        case "VENCIDO" -> new Color(244, 177, 177);
-                        case "POR VENCER" -> new Color(250, 227, 160);
-                        case "EN PLAZO" -> new Color(190, 228, 196);
-                        default -> tabla.getBackground();
-                    });
-                    c.setForeground(Color.BLACK);
-                }
-                return c;
-            }
-        });
-    }
-
-    // Tickets que siguen activos (el SLA solo aplica mientras no se resuelven)
-    private List<TicketSoporte> ticketsActivos() {
-        return gestor.listarTickets().stream()
-                .filter(t -> !t.isResuelto())
-                .collect(Collectors.toList());
-    }
-
-    // Revisión periódica: escala automáticamente los vencidos y refresca la vista
-    private void revisionAutomatica() {
-        int escalados = escalarVencidos();
-        refrescar();
-        if (escalados > 0) {
-            lblMensajeAlerta.setText("Se escalaron automáticamente " + escalados + " ticket(s) vencido(s).");
-        }
-    }
-
-    // Escala los tickets vencidos, deja rastro en la bitácora y guarda el XML
-    private int escalarVencidos() {
-        List<TicketSoporte> escalados = servicioSLA.escalarVencidos(gestor.listarTickets());
-        if (escalados.isEmpty()) {
-            return 0;
-        }
-        String autor = (usuarioActual != null) ? usuarioActual.getNombre() : "SISTEMA";
-        escalados.forEach(t -> gestor.registrarEvento(t.getCodigo(), autor, "ESCALAMIENTO_SLA",
-                "Ticket escalado por vencimiento del SLA."));
-        gestor.construirColaAtencion();
-        try {
-            gestor.guardarCambios();
-        } catch (Exception ex) {
-            Mensajes.error(this, "Se escaló, pero no se pudo guardar el XML: " + ex.getMessage());
-        }
-        return escalados.size();
-    }
-
-    // Recalcula la tabla (con el filtro elegido) y los contadores de alertas
-    private void refrescar() {
-        List<TicketSoporte> activos = ticketsActivos();
-
-        // Contadores: cantidad de tickets activos por estado de SLA
-        Map<String, Long> conteo = activos.stream()
-                .collect(Collectors.groupingBy(servicioSLA::calcularEstadoSLA, Collectors.counting()));
-        long enPlazo = conteo.getOrDefault("EN PLAZO", 0L);
-        long porVencer = conteo.getOrDefault("POR VENCER", 0L);
-        long vencidos = conteo.getOrDefault("VENCIDO", 0L);
-        lblEnPlazo.setText("EN PLAZO: " + enPlazo);
-        lblPorVencer.setText("POR VENCER: " + porVencer);
-        lblVencidosSLA.setText("VENCIDOS: " + vencidos);
-        lblVencidosSLA.setBackground(vencidos > 0 ? new Color(192, 57, 43) : new Color(108, 128, 150));
-        if (vencidos > 0) {
-            lblMensajeAlerta.setText("ALERTA: hay " + vencidos + " ticket(s) con el SLA vencido.");
-        } else if (porVencer > 0) {
-            lblMensajeAlerta.setText("Atención: " + porVencer + " ticket(s) están por vencer.");
-        } else {
-            lblMensajeAlerta.setText("Sin alertas activas.");
-        }
-
-        // Tabla: filtrada por estado SLA y ordenada por antigüedad
-        String filtro = (String) cmbFiltroSLA.getSelectedItem();
-        DefaultTableModel modelo = (DefaultTableModel) tblSLA.getModel();
-        modelo.setRowCount(0);
-        activos.stream()
-                .filter(t -> "TODOS".equals(filtro) || servicioSLA.calcularEstadoSLA(t).equals(filtro))
-                .sorted((a, b) -> a.getFechaCreacion().compareTo(b.getFechaCreacion()))
-                .forEach(t -> modelo.addRow(new Object[]{
-                    t.getCodigo(),
-                    t.getTipo(),
-                    t.getPrioridad(),
-                    t.getEstado(),
-                    t.getIdTecnico().isEmpty() ? "(sin asignar)" : t.getIdTecnico(),
-                    t.getFechaCreacion().format(FORMATO_FECHA),
-                    t.calcularHorasTranscurridas(),
-                    servicioSLA.obtenerLimite(t.getPrioridad()),
-                    servicioSLA.calcularEstadoSLA(t)
-                }));
-    }
-
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -392,8 +276,15 @@ public class FormSLA extends javax.swing.JFrame {
                 Integer.parseInt(txtLimiteAlta.getText().trim()),
                 Integer.parseInt(txtLimiteMedia.getText().trim()),
                 Integer.parseInt(txtLimiteBaja.getText().trim()));
+        try {
+            // Los límites se escriben en sla.xml para que sobrevivan al reinicio
+            gestor.guardarCambios();
+        } catch (Exception ex) {
+            Mensajes.error(this, "Los límites se aplicaron, pero no se pudieron guardar en el XML: " + ex.getMessage());
+            return;
+        }
         revisionAutomatica();
-        Mensajes.info(this, "Los límites de SLA se aplicaron correctamente.");
+        Mensajes.info(this, "Los límites de SLA se aplicaron y se guardaron en sla.xml.");
     }//GEN-LAST:event_btnGuardarLimitesActionPerformed
 
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
@@ -415,8 +306,124 @@ public class FormSLA extends javax.swing.JFrame {
         refrescar();
     }//GEN-LAST:event_btnFiltrarActionPerformed
 
+    
+//------------------- METODOS -------------------
+    
+    // Detiene el temporizador al cerrar la ventana
+    @Override
+    public void dispose() {
+        if (temporizador != null) {
+            temporizador.stop();
+        }
+        super.dispose();
+    }
 
+    // Carga en los campos de texto los límites vigentes
+    private void mostrarLimitesActuales() {
+        txtLimiteAlta.setText(String.valueOf(servicioSLA.obtenerLimite(Prioridad.ALTA)));
+        txtLimiteMedia.setText(String.valueOf(servicioSLA.obtenerLimite(Prioridad.MEDIA)));
+        txtLimiteBaja.setText(String.valueOf(servicioSLA.obtenerLimite(Prioridad.BAJA)));
+    }
 
+    // Pinta la columna "Estado SLA" según el nivel de alerta
+    private void configurarRenderizadoEstadoSLA() {
+        tblSLA.getColumnModel().getColumn(8).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tabla, Object valor, boolean sel,
+                    boolean foco, int fila, int col) {
+                Component c = super.getTableCellRendererComponent(tabla, valor, sel, foco, fila, col);
+                if (!sel) {
+                    String estado = String.valueOf(valor);
+                    c.setBackground(switch (estado) {
+                        case "VENCIDO" -> new Color(244, 177, 177);
+                        case "POR VENCER" -> new Color(250, 227, 160);
+                        case "EN PLAZO" -> new Color(190, 228, 196);
+                        default -> tabla.getBackground();
+                    });
+                    c.setForeground(Color.BLACK);
+                }
+                return c;
+            }
+        });
+    }
+
+    // Tickets que siguen activos (el SLA solo aplica mientras no se resuelven)
+    private List<Ticket> ticketsActivos() {
+        return gestor.listarTickets().stream()
+                .filter(t -> !t.isResuelto())
+                .collect(Collectors.toList());
+    }
+
+    // Escala automáticamente los vencidos y refresca la vista
+    private void revisionAutomatica() {
+        int escalados = escalarVencidos();
+        refrescar();
+        if (escalados > 0) {
+            lblMensajeAlerta.setText("Se escalaron automáticamente " + escalados + " ticket(s) vencido(s).");
+        }
+    }
+
+    // Escala los tickets vencidos, deja rastro en la bitácora y guarda el XML
+    private int escalarVencidos() {
+        List<Ticket> escalados = servicioSLA.escalarVencidos(gestor.listarTickets());
+        if (escalados.isEmpty()) {
+            return 0;
+        }
+        String autor = (usuarioActual != null) ? usuarioActual.getNombre() : "SISTEMA";
+        escalados.forEach(t -> gestor.registrarEvento(t.getCodigo(), autor, "ESCALAMIENTO_SLA",
+                "Ticket escalado por vencimiento del SLA."));
+        gestor.construirColaAtencion();
+        try {
+            gestor.guardarCambios();
+        } catch (Exception ex) {
+            Mensajes.error(this, "Se escaló, pero no se pudo guardar el XML: " + ex.getMessage());
+        }
+        return escalados.size();
+    }
+
+    // Recalcula la tabla (con el filtro elegido) y los contadores de alertas
+    private void refrescar() {
+        List<Ticket> activos = ticketsActivos();
+
+        // Contadores: cantidad de tickets activos por estado de SLA
+        Map<String, Long> conteo = activos.stream()
+                .collect(Collectors.groupingBy(servicioSLA::calcularEstadoSLA, Collectors.counting()));
+        long enPlazo = conteo.getOrDefault("EN PLAZO", 0L);
+        long porVencer = conteo.getOrDefault("POR VENCER", 0L);
+        long vencidos = conteo.getOrDefault("VENCIDO", 0L);
+        lblEnPlazo.setText("EN PLAZO: " + enPlazo);
+        lblPorVencer.setText("POR VENCER: " + porVencer);
+        lblVencidosSLA.setText("VENCIDOS: " + vencidos);
+        lblVencidosSLA.setBackground(vencidos > 0 ? new Color(192, 57, 43) : new Color(108, 128, 150));
+        if (vencidos > 0) {
+            lblMensajeAlerta.setText("ALERTA: hay " + vencidos + " ticket(s) con el SLA vencido.");
+        } else if (porVencer > 0) {
+            lblMensajeAlerta.setText("Atención: " + porVencer + " ticket(s) están por vencer.");
+        } else {
+            lblMensajeAlerta.setText("Sin alertas activas.");
+        }
+
+        // Tabla: filtrada por estado SLA y ordenada por antigüedad
+        String filtro = (String) cmbFiltroSLA.getSelectedItem();
+        DefaultTableModel modelo = (DefaultTableModel) tblSLA.getModel();
+        modelo.setRowCount(0);
+        activos.stream()
+                .filter(t -> "TODOS".equals(filtro) || servicioSLA.calcularEstadoSLA(t).equals(filtro))
+                .sorted((a, b) -> a.getFechaCreacion().compareTo(b.getFechaCreacion()))
+                .forEach(t -> modelo.addRow(new Object[]{
+                    t.getCodigo(),
+                    t.getTipo(),
+                    t.getPrioridad(),
+                    t.getEstado(),
+                    t.getIdTecnico().isEmpty() ? "(sin asignar)" : t.getIdTecnico(),
+                    t.getFechaCreacion().format(FORMATO_FECHA),
+                    t.calcularHorasTranscurridas(),
+                    servicioSLA.obtenerLimite(t.getPrioridad()),
+                    servicioSLA.calcularEstadoSLA(t)
+                }));
+    }
+
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnActualizar;
     private javax.swing.JButton btnEscalarVencidos;

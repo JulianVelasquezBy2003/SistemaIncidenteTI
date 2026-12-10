@@ -6,42 +6,53 @@ import org.w3c.dom.Element;
 /**
  * Solicitud de aprovisionamiento de accesos, creación de cuentas o instalación
  * de software estándar. Hereda de TicketSoporte, no puede atenderse ni
- * resolverse hasta que la jefatura la valide
- *
+ * resolverse hasta que la jefatura lo valide
  * @author Julian
  */
-  
+public class SolicitudServicio extends Ticket {
 
-    public class SolicitudServicio extends TicketSoporte {
+    //------------------- ATRIBUTOS -------------------
+    // Horas de una atención estándar de servicio
+    private static final int HORAS_ATENCION_ESTANDAR = 24;
+    private boolean aprobadaPorJefatura;
+    private String jefeAprobador;
 
-        // Horas de una atención estándar de servicio
-        private static final int HORAS_ATENCION_ESTANDAR = 24;
+    //------------------- CONSTRUCTORES -------------------
+    // Constructor vacío, usado al reconstruir el ticket desde XML
+    public SolicitudServicio() {
+        super();
+        this.jefeAprobador = "";
+    }
 
-        private boolean aprobadaPorJefatura;
-        private String jefeAprobador;
+    // Crea una solicitud nueva, pendiente de aprobación del jefe indicado
+    public SolicitudServicio(String codigo, String titulo, String descripcion, Prioridad prioridad, String idSolicitante, String jefeAprobador) {
+        super(codigo, titulo, descripcion, prioridad, idSolicitante);
+        this.jefeAprobador = (jefeAprobador == null) ? "" : jefeAprobador;
+        this.aprobadaPorJefatura = false;
+    }
 
-        // Constructor vacío, usado al reconstruir el ticket desde XML
-        public SolicitudServicio() {
-            super();
-            this.jefeAprobador = "";
+    //------------------- GETTERS & SETTERS -------------------
+    public String getJefeAprobador() {
+        return jefeAprobador;
+    }
+
+    public void setJefeAprobador(String jefeAprobador) {
+        this.jefeAprobador = (jefeAprobador == null) ? "" : jefeAprobador;
+    }
+
+    //------------------- METODOS -------------------
+    public boolean isAprobadaPorJefatura() {
+        return aprobadaPorJefatura;
+    }
+    
+    // Registra la aprobación de la jefatura y el nombre de quien aprobó
+    public void validarAprobacion(String jefe) {
+        if (jefe == null || jefe.isBlank()) {
+            throw new IllegalArgumentException("Debe indicar quién aprueba la solicitud.");
         }
-
-        // Crea una solicitud nueva, pendiente de aprobación del jefe indicado
-        public SolicitudServicio(String codigo, String titulo, String descripcion, Prioridad prioridad, String idSolicitante, String jefeAprobador) {
-            super(codigo, titulo, descripcion, prioridad, idSolicitante);
-            this.jefeAprobador = (jefeAprobador == null) ? "" : jefeAprobador;
-            this.aprobadaPorJefatura = false;
-        }
-
-        // Registra la aprobación de la jefatura y el nombre de quien aprobó
-        public void validarAprobacion(String jefe) {
-            if (jefe == null || jefe.isBlank()) {
-                throw new IllegalArgumentException("Debe indicar quién aprueba la solicitud.");
-            }
-            aprobadaPorJefatura = true;
-            jefeAprobador = jefe;
-        }
-
+        aprobadaPorJefatura = true;
+        jefeAprobador = jefe;
+    }
 
     // Sin aprobación no se puede pasar a EN_PROCESO ni a RESUELTO
     @Override
@@ -76,19 +87,7 @@ import org.w3c.dom.Element;
     @Override
     public void fromXML(Element e) {
         super.fromXML(e);
-        this.aprobadaPorJefatura = UtilXML.leerBoolean(e, "aprobadaPorJefatura");
-        this.jefeAprobador = UtilXML.leerNodo(e, "jefeAprobador");
-    }
-
-    public boolean isAprobadaPorJefatura() {
-        return aprobadaPorJefatura;
-    }
-
-    public String getJefeAprobador() {
-        return jefeAprobador;
-    }
-
-    public void setJefeAprobador(String jefeAprobador) {
-        this.jefeAprobador = (jefeAprobador == null) ? "" : jefeAprobador;
+        this.aprobadaPorJefatura = ValidacionXML.leerBoolean(e, "aprobadaPorJefatura");
+        this.jefeAprobador = ValidacionXML.leerNodo(e, "jefeAprobador");
     }
 }

@@ -1,31 +1,24 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package pe.edu.utp.incidentes.vista;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import pe.edu.utp.incidentes.modelo.Persona;
 
+import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.SolicitudServicio;
 import pe.edu.utp.incidentes.modelo.Prioridad;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
- *
+ * Formulario para crear un ticket de Servicio
  * @author angel
  */
 public class TicketServicio extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TicketServicio.class.getName());
-
+    //------------------- ATRIBUTOS -------------------
     private GestorSistema gestor;
     private Runnable alCrear;
 
-    /**
-     * Creates new form TicketServicio
-     */
+    //------------------- CONSTRUCTORES -------------------
     public TicketServicio() {
         this(null, null, null);
     }
@@ -50,49 +43,9 @@ public class TicketServicio extends javax.swing.JFrame {
         btnCrear3.addActionListener(e -> registrarServicio());
     }
 
-    // Registra una solicitud de servicio.
-    private void registrarServicio() {
-        if (gestor == null) {
-            Mensajes.error(this, "No se recibió el gestor del sistema.");
-            return;
-        }
-
-        String titulo = txtTitulo.getText().trim();
-        String descripcion = txaDescripcion3.getText().trim();
-        String jefe = txtJefeAprobador.getText().trim();
-        if (titulo.isEmpty() || descripcion.isEmpty() || jefe.isEmpty()) {
-            Mensajes.advertencia(this, "Complete el título, descripción y jefe aprobador.");
-            return;
-        }
-
-        try {
-            String codigo = gestor.generarCodigoTicket();
-            Prioridad prioridad = Prioridad.valueOf( cmbPrioridad3.getSelectedItem().toString() );
-            SolicitudServicio solicitud = new SolicitudServicio(
-                    codigo,
-                    titulo,
-                    descripcion,
-                    prioridad,
-                    txtCodigo.getText(),
-                    jefe
-            );
-
-            // La solicitud queda pendiente de aprobación.
-            if (gestor.registrarTicket(solicitud)) {
-                gestor.guardarCambios();
-                Mensajes.info(this,"Solicitud de servicio registrada.\n" + "Código: " + codigo + "\nPendiente de aprobación de jefatura.");
-                if (alCrear != null) {
-                    alCrear.run();
-                }
-                dispose();
-            } else {
-                Mensajes.error(this, "No se pudo registrar la solicitud.");
-            }
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al registrar: " + e.getMessage());
-        }
-    }
-
+//------------------- EVENTOS -------------------
+ 
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -118,7 +71,7 @@ public class TicketServicio extends javax.swing.JFrame {
         lblDescripcion1 = new javax.swing.JLabel();
         lblTituloTicket = new javax.swing.JLabel();
         txtTitulo = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
+        btnCancelar = new javax.swing.JButton();
         lblJefe = new javax.swing.JLabel();
         txtJefeAprobador = new javax.swing.JTextField();
 
@@ -247,13 +200,13 @@ public class TicketServicio extends javax.swing.JFrame {
         txtTitulo.setForeground(new java.awt.Color(11, 19, 32));
         pnlDatos3.add(txtTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 110, 530, 30));
 
-        jButton1.setBackground(new java.awt.Color(223, 228, 238));
-        jButton1.setFont(new java.awt.Font("Dialog", 0, 15)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(36, 41, 46));
-        jButton1.setText("Cancelar");
-        jButton1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        pnlDatos3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 350, 100, 30));
+        btnCancelar.setBackground(new java.awt.Color(223, 228, 238));
+        btnCancelar.setFont(new java.awt.Font("Dialog", 0, 15)); // NOI18N
+        btnCancelar.setForeground(new java.awt.Color(36, 41, 46));
+        btnCancelar.setText("Cancelar");
+        btnCancelar.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
+        pnlDatos3.add(btnCancelar, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 350, 100, 30));
 
         lblJefe.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblJefe.setForeground(new java.awt.Color(38, 49, 68));
@@ -263,7 +216,6 @@ public class TicketServicio extends javax.swing.JFrame {
         txtJefeAprobador.setBackground(new java.awt.Color(223, 228, 238));
         txtJefeAprobador.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
         txtJefeAprobador.setForeground(new java.awt.Color(11, 19, 32));
-        txtJefeAprobador.addActionListener(this::txtJefeAprobadorActionPerformed);
         pnlDatos3.add(txtJefeAprobador, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 150, 230, 30));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -280,18 +232,62 @@ public class TicketServicio extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtJefeAprobadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtJefeAprobadorActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtJefeAprobadorActionPerformed
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCancelarActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    
+//------------------- METODOS -------------------
+    
+    // Registra una solicitud de servicio
+    private void registrarServicio() {
+        if (gestor == null) {
+            Mensajes.error(this, "No se recibió el gestor del sistema.");
+            return;
+        }
+
+        String titulo = txtTitulo.getText().trim();
+        String descripcion = txaDescripcion3.getText().trim();
+        String jefe = txtJefeAprobador.getText().trim();
+        if (titulo.isEmpty() || descripcion.isEmpty() || jefe.isEmpty()) {
+            Mensajes.advertencia(this, "Complete el título, descripción y jefe aprobador.");
+            return;
+        }
+
+        try {
+            String codigo = gestor.generarCodigoTicket();
+            Prioridad prioridad = Prioridad.valueOf( cmbPrioridad3.getSelectedItem().toString() );
+            SolicitudServicio solicitud = new SolicitudServicio(
+                    codigo,
+                    titulo,
+                    descripcion,
+                    prioridad,
+                    txtCodigo.getText(),
+                    jefe
+            );
+
+            // La solicitud queda pendiente de aprobación
+            if (gestor.registrarTicket(solicitud)) {
+                gestor.guardarCambios();
+                Mensajes.info(this,"Solicitud de servicio registrada.\n" + "Código: " + codigo + "\nPendiente de aprobación de jefatura.");
+                if (alCrear != null) {
+                    alCrear.run();
+                }
+                dispose();
+            } else {
+                Mensajes.error(this, "No se pudo registrar la solicitud.");
+            }
+        } catch (Exception e) {
+            Mensajes.error(this, "Error al registrar: " + e.getMessage());
+        }
+    }
+
+    
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCrear3;
     private javax.swing.JComboBox<String> cmbPrioridad3;
-    private javax.swing.JButton jButton1;
+    private javax.swing.JButton btnCancelar;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;

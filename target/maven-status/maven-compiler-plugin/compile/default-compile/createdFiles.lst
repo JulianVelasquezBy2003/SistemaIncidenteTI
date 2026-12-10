@@ -1,1 +1,8 @@
-pe/edu/utp/incidentes/vista/MantenimientoExtraordinario.class
+pe/edu/utp/incidentes/vista/FormPrincipal$1.class
+pe/edu/utp/incidentes/modelo/ValidacionXML.class
+pe/edu/utp/incidentes/vista/FormCierreLote$1.class
+pe/edu/utp/incidentes/modelo/HistorialBitacora.class
+pe/edu/utp/incidentes/vista/FormCierreLote.class
+pe/edu/utp/incidentes/vista/FormTicketTecnico$4.class
+pe/edu/utp/incidentes/modelo/Ticket.class
+pe/edu/utp/incidentes/modelo/Tecnico.class

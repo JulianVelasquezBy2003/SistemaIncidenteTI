@@ -6,13 +6,15 @@ import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
- * @author angela
+ * Formulario de Inicio que valida las credenciales y deriva al formulario determinado
+ * @author Angela
  */
 public class Login extends javax.swing.JFrame {
 
-    // CONSTRUCTOR
+    //------------------- ATRIBUTO -------------------
     private GestorSistema gestor;
 
+    //------------------- CONSTRUCTOR -------------------
     public Login(GestorSistema gestor) {
         this.gestor = gestor;
         initComponents();
@@ -20,6 +22,9 @@ public class Login extends javax.swing.JFrame {
         Mensajes.guardarAlCerrarVentana(this, gestor);
     }
 
+//------------------- EVENTOS -------------------
+    
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -118,7 +123,10 @@ public class Login extends javax.swing.JFrame {
         fieldContrasena.requestFocusInWindow();
     }//GEN-LAST:event_fieldUsuarioActionPerformed
 
-// Valida las credenciales contra la lista de personal.
+    
+//------------------- METODOS -------------------
+    
+// Valida las credenciales contra la lista de personal
     private void ingresar() {
         String user = fieldUsuario.getText().trim();
         String pass = new String(fieldContrasena.getPassword());

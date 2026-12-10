@@ -8,7 +8,7 @@
         <rol>SOLICITANTE</rol>
         <tipoCliente>ESTUDIANTE</tipoCliente>
     </persona>
-    <persona id="T001" tipo="TecnicoSoporte">
+    <persona id="T001" tipo="Tecnico">
         <nombre>Angela Cano Mamani</nombre>
         <usuario>canoM</usuario>
         <contrasena>4321</contrasena>

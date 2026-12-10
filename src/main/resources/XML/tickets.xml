@@ -5,7 +5,7 @@
         <descripcion>Ningún equipo del laboratorio tiene conexión.</descripcion>
         <fechaCreacion>2026-11-05T09:30</fechaCreacion>
         <fechaResolucion/>
-        <estado>ESCALADO</estado>
+        <estado>EN_PROCESO</estado>
         <prioridad>ALTA</prioridad>
         <idSolicitante>P001</idSolicitante>
         <idTecnico>T001</idTecnico>
@@ -22,7 +22,7 @@
         <descripcion>Se requiere para el curso de programación.</descripcion>
         <fechaCreacion>2026-11-05T10:00</fechaCreacion>
         <fechaResolucion/>
-        <estado>ESCALADO</estado>
+        <estado>RESUELTO</estado>
         <prioridad>ALTA</prioridad>
         <idSolicitante>P001</idSolicitante>
         <idTecnico/>

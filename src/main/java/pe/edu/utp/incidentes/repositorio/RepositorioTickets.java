@@ -10,26 +10,23 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
- * Repositorio genérico para administrar registros del sistema. Permite
- * registrar, buscar, actualizar, eliminar y filtrar.
- *
+ * Repositorio generico para administrar registros del sistema
+ * Permite registrar, buscar, actualizar, eliminar y filtrar
  * @author Julian
  */
 public class RepositorioTickets<T> {
 
     // Lista que almacena los registros.
     private final List<T> registros;
-
     // Mapa que permite buscar registros mediante su identificador.
     private final Map<String, T> indice;
-
-    // Cola para administrar registros pendientes de atención.
+    // Cola para administrar registros pendientes de atencion.
     private final Queue<T> cola;
-
-    // Función que obtiene el identificador de cada objeto.
+    // Funcion que obtiene el identificador de cada objeto.
     private final Function<T, String> obtenerId;
 
-    // Constructor del repositorio. Recibe una función para obtener el ID de cada objeto.
+
+    //------------------- CONSTRUCTOR -------------------
     public RepositorioTickets(Function<T, String> obtenerId) {
         this.registros = new ArrayList<>();
         this.indice = new LinkedHashMap<>();
@@ -37,21 +34,24 @@ public class RepositorioTickets<T> {
         this.obtenerId = obtenerId;
     }
 
-    // Registra un nuevo objeto. No permite identificadores repetidos.
+    //------------------- REGISTRO Y BUSQUEDA -------------------
+    // Registra un nuevo objeto. No permite identificadores repetidos
     public boolean registrar(T objeto) {
         if (objeto == null) {
             return false;
         }
+        
         String id = obtenerId.apply(objeto);
         if (id == null || id.isBlank() || indice.containsKey(id)) {
             return false;
         }
+        
         registros.add(objeto);
         indice.put(id, objeto);
         return true;
     }
 
-    // Busca un objeto por su identificador.
+    // Busca un objeto por su identificador
     public T buscarPorId(String id) {
         if (id == null) {
             return null;
@@ -59,12 +59,32 @@ public class RepositorioTickets<T> {
         return indice.get(id);
     }
 
-    // Devuelve todos los registros.
+    // Comprueba si existe un registro
+    public boolean existe(String id) {
+        return id != null && indice.containsKey(id);
+    }
+
+
+    //------------------- CONSULTA Y LISTADO -------------------
+    // Devuelve todos los registros
     public List<T> listarTodos() {
         return new ArrayList<>(registros);
     }
 
-    // Actualiza un objeto existente. El identificador del objeto no debe cambiar
+    // Filtra los registros segun una condicion.
+    public List<T> filtrar(Predicate<T> condicion) {
+        List<T> resultado = new ArrayList<>();
+        for (T registro : registros) {
+            if (condicion.test(registro)) {
+                resultado.add(registro);
+            }
+        }
+        return resultado;
+    }
+
+
+    //------------------- ACTUALIZACION Y ELIMINACION -------------------
+    // Actualiza un objeto existente. El identificador no debe cambiar
     public boolean actualizar(String id, T objetoActualizado) {
         if (id == null || objetoActualizado == null) {
             return false;
@@ -84,69 +104,61 @@ public class RepositorioTickets<T> {
         return true;
     }
 
-    // Elimina un objeto mediante su identificador.
+    // Elimina un objeto mediante su identificador
     public boolean eliminar(String id) {
         if (id == null) {
             return false;
         }
+
         T eliminado = indice.remove(id);
         if (eliminado == null) {
             return false;
         }
+
         registros.remove(eliminado);
         cola.remove(eliminado);
         return true;
     }
 
-    // Comprueba si existe un registro.
-    public boolean existe(String id) {
-        return id != null && indice.containsKey(id);
-    }
 
-    // Filtra los registros según una condición.
-    public List<T> filtrar(Predicate<T> condicion) {
-        List<T> resultado = new ArrayList<>();
-        for (T registro : registros) {
-            if (condicion.test(registro)) {
-                resultado.add(registro);
-            }
-        }
-        return resultado;
-    }
-
-    // Agrega un registro a la cola de atención.
+    //------------------- COLA DE ATENCION -------------------
+    // Agrega un registro a la cola de atencion
     public void encolar(T objeto) {
         if (objeto != null && !cola.contains(objeto)) {
             cola.offer(objeto);
         }
     }
 
-    // Retira y devuelve el siguiente registro de la cola.
+    // Retira y devuelve el siguiente registro de la cola
     public T desencolar() {
         return cola.poll();
     }
 
-    //Consulta el siguiente registro sin retirarlo.
+    // Consulta el siguiente registro sin retirarlo
     public T verSiguienteCola() {
         return cola.peek();
     }
 
-    // Devuelve los elementos pendientes de la cola.
+    // Devuelve los elementos pendientes de la cola
     public List<T> listarCola() {
         return new ArrayList<>(cola);
     }
 
-    //Devuelve la cantidad de registros almacenados.
+    
+    //------------------- CONSULTAS GENERALES -------------------
+    // Devuelve la cantidad de registros almacenados.
     public int cantidad() {
         return registros.size();
     }
 
-    // Comprueba si el repositorio está vacío.
+    // Comprueba si el repositorio esta vacio.
     public boolean estaVacio() {
         return registros.isEmpty();
     }
 
-    // Elimina todos los registros.
+
+    //------------------- LIMPIEZA -------------------
+    // Elimina todos los registros
     public void limpiar() {
         registros.clear();
         indice.clear();

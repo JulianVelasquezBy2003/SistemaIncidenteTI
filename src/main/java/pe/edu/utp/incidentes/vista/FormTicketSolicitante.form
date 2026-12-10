@@ -67,7 +67,7 @@
                   <Font name="Dialog" size="22" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                  <Color blue="ee" green="e4" red="df" type="rgb"/>
                 </Property>
                 <Property name="text" type="java.lang.String" value="FORMULARIOS DE REQUERIMIENTO"/>
               </Properties>
@@ -109,7 +109,7 @@
           </Properties>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="20" y="380" width="370" height="280"/>
+              <AbsoluteConstraints x="20" y="380" width="330" height="280"/>
             </Constraint>
           </Constraints>
 
@@ -123,7 +123,7 @@
                   <Color blue="96" green="80" red="6c" type="rgb"/>
                 </Property>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                  <Font name="Dialog" size="14" style="1"/>
+                  <Font name="Dialog" size="15" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="de" green="cc" red="c1" type="rgb"/>
@@ -136,7 +136,7 @@
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="240" y="230" width="117" height="34"/>
+                  <AbsoluteConstraints x="177" y="230" width="140" height="34"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -162,7 +162,7 @@
               </AuxValues>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="10" y="10" width="350" height="70"/>
+                  <AbsoluteConstraints x="10" y="10" width="310" height="70"/>
                 </Constraint>
               </Constraints>
 
@@ -181,7 +181,7 @@
               </AuxValues>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="10" y="120" width="350" height="100"/>
+                  <AbsoluteConstraints x="10" y="120" width="310" height="100"/>
                 </Constraint>
               </Constraints>
 
@@ -218,7 +218,7 @@
           </AuxValues>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="410" y="200" width="670" height="460"/>
+              <AbsoluteConstraints x="370" y="200" width="710" height="460"/>
             </Constraint>
           </Constraints>
 
@@ -239,7 +239,7 @@
                 </Property>
                 <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">
                   <TableColumnModel selectionModel="0">
-                    <Column maxWidth="-1" minWidth="-1" prefWidth="-1" resizable="true">
+                    <Column maxWidth="-1" minWidth="-1" prefWidth="30" resizable="true">
                       <Title/>
                       <Editor/>
                       <Renderer/>
@@ -249,17 +249,17 @@
                       <Editor/>
                       <Renderer/>
                     </Column>
-                    <Column maxWidth="-1" minWidth="-1" prefWidth="-1" resizable="true">
+                    <Column maxWidth="-1" minWidth="-1" prefWidth="100" resizable="true">
                       <Title/>
                       <Editor/>
                       <Renderer/>
                     </Column>
-                    <Column maxWidth="-1" minWidth="-1" prefWidth="-1" resizable="true">
+                    <Column maxWidth="-1" minWidth="-1" prefWidth="30" resizable="true">
                       <Title/>
                       <Editor/>
                       <Renderer/>
                     </Column>
-                    <Column maxWidth="-1" minWidth="-1" prefWidth="-1" resizable="true">
+                    <Column maxWidth="-1" minWidth="-1" prefWidth="40" resizable="true">
                       <Title/>
                       <Editor/>
                       <Renderer/>
@@ -293,7 +293,7 @@
           </Properties>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="410" y="70" width="670" height="80"/>
+              <AbsoluteConstraints x="370" y="70" width="710" height="80"/>
             </Constraint>
           </Constraints>
 
@@ -306,7 +306,7 @@
                           <Component id="lblFiltroTipo1" min="-2" pref="35" max="-2" attributes="0"/>
                           <Component id="cmbFiltroTipo1" min="-2" pref="260" max="-2" attributes="0"/>
                       </Group>
-                      <EmptySpace pref="107" max="32767" attributes="0"/>
+                      <EmptySpace pref="147" max="32767" attributes="0"/>
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Component id="lblFiltroEstado1" min="-2" pref="125" max="-2" attributes="0"/>
                           <Component id="cmbFiltroEstado1" min="-2" pref="245" max="-2" attributes="0"/>
@@ -419,7 +419,7 @@
           </Properties>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="570" y="160" width="250" height="-1"/>
+              <AbsoluteConstraints x="520" y="160" width="250" height="-1"/>
             </Constraint>
           </Constraints>
         </Component>
@@ -428,11 +428,14 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Dialog" size="14" style="1"/>
             </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ee" green="e4" red="df" type="rgb"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Buscar por nombre :"/>
           </Properties>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="420" y="160" width="-1" height="30"/>
+              <AbsoluteConstraints x="370" y="160" width="-1" height="30"/>
             </Constraint>
           </Constraints>
         </Component>
@@ -452,7 +455,7 @@
           </Properties>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="910" y="160" width="160" height="30"/>
+              <AbsoluteConstraints x="920" y="160" width="160" height="30"/>
             </Constraint>
           </Constraints>
         </Component>
@@ -469,7 +472,7 @@
           </Properties>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="20" y="70" width="370" height="290"/>
+              <AbsoluteConstraints x="20" y="70" width="330" height="290"/>
             </Constraint>
           </Constraints>
 
@@ -488,7 +491,7 @@
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="ee" green="e4" red="df" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Requerimiento Solicitud de Cambio"/>
+                <Property name="text" type="java.lang.String" value="Requerimiento Solicitud Cambio"/>
                 <Property name="toolTipText" type="java.lang.String" value="Derivar el ticket a un nivel superior"/>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.BevelBorderInfo">
@@ -501,7 +504,7 @@
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="20" y="200" width="330" height="60"/>
+                  <AbsoluteConstraints x="20" y="200" width="290" height="60"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -516,7 +519,7 @@
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="ee" green="e4" red="df" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Requerimiento de Incidente"/>
+                <Property name="text" type="java.lang.String" value="Requerimiento  Incidente"/>
                 <Property name="toolTipText" type="java.lang.String" value="Derivar el ticket a un nivel superior"/>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.BevelBorderInfo">
@@ -529,7 +532,7 @@
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="20" y="60" width="330" height="60"/>
+                  <AbsoluteConstraints x="20" y="60" width="290" height="60"/>
                 </Constraint>
               </Constraints>
             </Component>
@@ -544,7 +547,7 @@
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="ee" green="e4" red="df" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Requerimiento Solicitud de Servicio"/>
+                <Property name="text" type="java.lang.String" value="Requerimiento Solicitud Servicio"/>
                 <Property name="toolTipText" type="java.lang.String" value="Derivar el ticket a un nivel superior"/>
                 <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
                   <Border info="org.netbeans.modules.form.compat2.border.BevelBorderInfo">
@@ -557,7 +560,7 @@
               </Events>
               <Constraints>
                 <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-                  <AbsoluteConstraints x="20" y="130" width="330" height="60"/>
+                  <AbsoluteConstraints x="20" y="130" width="290" height="60"/>
                 </Constraint>
               </Constraints>
             </Component>

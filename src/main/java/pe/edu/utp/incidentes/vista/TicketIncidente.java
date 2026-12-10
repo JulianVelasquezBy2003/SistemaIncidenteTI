@@ -188,10 +188,12 @@ public class TicketIncidente extends javax.swing.JFrame {
         lblCodigo.setText("Código :");
 
         txtFechaActual.setBackground(new java.awt.Color(223, 228, 238));
+        txtFechaActual.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtFechaActual.setForeground(new java.awt.Color(223, 228, 238));
         txtFechaActual.setText("-");
 
         txtCodigo.setBackground(new java.awt.Color(223, 228, 238));
+        txtCodigo.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtCodigo.setForeground(new java.awt.Color(223, 228, 238));
         txtCodigo.setText("-");
 

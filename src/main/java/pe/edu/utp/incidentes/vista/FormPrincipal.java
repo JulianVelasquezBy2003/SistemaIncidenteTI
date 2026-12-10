@@ -2,10 +2,15 @@ package pe.edu.utp.incidentes.vista;
 
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.DefaultListModel;
+import javax.swing.JOptionPane;
+
 import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.Rol;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
-
+import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.modelo.SolicitudServicio;
+import pe.edu.utp.incidentes.modelo.EstadoTicket;
 
 /**
  * Formulario principal del sistema. Contiene el menú desde el cual se accede a
@@ -22,19 +27,26 @@ public class FormPrincipal extends javax.swing.JFrame {
     private List<Persona> personal;
     // Formularios hijos abiertos (se cierran al recargar los datos desde XML)
     private final List<javax.swing.JFrame> ventanasAbiertas = new ArrayList<>();
+
     private final GestorSistema gestor;
+    private DefaultListModel<String> modeloTicketsAprobar = new DefaultListModel<>();
+    private DefaultListModel<String> modeloTodosTickets = new DefaultListModel<>();
 
     // CONSTRUCTOR
     public FormPrincipal(GestorSistema gestor, Persona usuarioActual) {
+        initComponents();
         this.gestor = gestor;
         this.usuarioActual = usuarioActual;
         this.personal = gestor != null ? gestor.listarPersonal() : new ArrayList<>();
 
-        initComponents();
-        // Al cerrar con la X se exportan los datos a los XML antes de salir
+        // Asignar un modelo diferente a cada lista.
+        lstTodosTickets.setModel(modeloTodosTickets);
+        lstTicketsAprobar.setModel(modeloTicketsAprobar);
         Mensajes.guardarAlCerrarVentana(this, gestor);
         mostrarDatosDeSesion();
         aplicarPermisosPorRol();
+        cargarTodosTickets();
+        cargarSolicitudesAprobar();
     }
 
     /**
@@ -67,6 +79,16 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnGuardarXML = new javax.swing.JButton();
         btnRecargarXML = new javax.swing.JButton();
         btnCerrarSesion = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        lstTodosTickets = new javax.swing.JList<>();
+        btnEliminar = new javax.swing.JButton();
+        lblSolucion = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        lstTicketsAprobar = new javax.swing.JList<>();
+        btnAprobar = new javax.swing.JButton();
+        lblSolucion1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Sistema de Gestión de Incidentes y Soporte TI");
@@ -81,15 +103,15 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblTitulo.setFont(new java.awt.Font("Dialog", 1, 24)); // NOI18N
         lblTitulo.setForeground(new java.awt.Color(193, 204, 222));
         lblTitulo.setText("SISTEMA DE GESTIÓN DE INCIDENTES Y SOPORTE TI");
-        pnlEncabezado.add(lblTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, 620, 50));
+        pnlEncabezado.add(lblTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 620, 50));
 
         lblUsuario.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblUsuario.setForeground(new java.awt.Color(223, 228, 238));
         lblUsuario.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lblUsuario.setText("Usuario: -");
-        pnlEncabezado.add(lblUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 30, 320, 30));
+        pnlEncabezado.add(lblUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 20, 320, 30));
 
-        pnlFondo.add(pnlEncabezado, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 90));
+        pnlFondo.add(pnlEncabezado, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1000, 70));
 
         pnlResumen.setBackground(new java.awt.Color(233, 239, 245));
         pnlResumen.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
@@ -101,7 +123,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblTotalActivos.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblTotalActivos.setText("0");
         lblTotalActivos.setOpaque(true);
-        pnlResumen.add(lblTotalActivos, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 28, 205, 56));
+        pnlResumen.add(lblTotalActivos, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 205, 50));
 
         lblCapActivos.setBackground(new java.awt.Color(38, 49, 68));
         lblCapActivos.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -109,7 +131,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblCapActivos.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCapActivos.setText("Tickets activos");
         lblCapActivos.setOpaque(true);
-        pnlResumen.add(lblCapActivos, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 84, 205, 28));
+        pnlResumen.add(lblCapActivos, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 60, 205, 28));
 
         lblAbiertos.setBackground(new java.awt.Color(108, 128, 150));
         lblAbiertos.setFont(new java.awt.Font("Dialog", 1, 30)); // NOI18N
@@ -117,7 +139,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblAbiertos.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblAbiertos.setText("0");
         lblAbiertos.setOpaque(true);
-        pnlResumen.add(lblAbiertos, new org.netbeans.lib.awtextra.AbsoluteConstraints(247, 28, 205, 56));
+        pnlResumen.add(lblAbiertos, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 10, 205, 50));
 
         lblCapAbiertos.setBackground(new java.awt.Color(38, 49, 68));
         lblCapAbiertos.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -125,7 +147,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblCapAbiertos.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCapAbiertos.setText("Tickets abiertos");
         lblCapAbiertos.setOpaque(true);
-        pnlResumen.add(lblCapAbiertos, new org.netbeans.lib.awtextra.AbsoluteConstraints(247, 84, 205, 28));
+        pnlResumen.add(lblCapAbiertos, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 60, 205, 28));
 
         lblEscalados.setBackground(new java.awt.Color(108, 128, 150));
         lblEscalados.setFont(new java.awt.Font("Dialog", 1, 30)); // NOI18N
@@ -133,7 +155,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblEscalados.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblEscalados.setText("0");
         lblEscalados.setOpaque(true);
-        pnlResumen.add(lblEscalados, new org.netbeans.lib.awtextra.AbsoluteConstraints(474, 28, 205, 56));
+        pnlResumen.add(lblEscalados, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 10, 205, 50));
 
         lblCapEscalados.setBackground(new java.awt.Color(38, 49, 68));
         lblCapEscalados.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -141,7 +163,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblCapEscalados.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCapEscalados.setText("Tickets escalados");
         lblCapEscalados.setOpaque(true);
-        pnlResumen.add(lblCapEscalados, new org.netbeans.lib.awtextra.AbsoluteConstraints(474, 84, 205, 28));
+        pnlResumen.add(lblCapEscalados, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 60, 205, 28));
 
         lblVencidos.setBackground(new java.awt.Color(108, 128, 150));
         lblVencidos.setFont(new java.awt.Font("Dialog", 1, 30)); // NOI18N
@@ -149,7 +171,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblVencidos.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblVencidos.setText("0");
         lblVencidos.setOpaque(true);
-        pnlResumen.add(lblVencidos, new org.netbeans.lib.awtextra.AbsoluteConstraints(701, 28, 205, 56));
+        pnlResumen.add(lblVencidos, new org.netbeans.lib.awtextra.AbsoluteConstraints(710, 10, 205, 50));
 
         lblCapVencidos.setBackground(new java.awt.Color(38, 49, 68));
         lblCapVencidos.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -157,10 +179,9 @@ public class FormPrincipal extends javax.swing.JFrame {
         lblCapVencidos.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCapVencidos.setText("SLA vencidos");
         lblCapVencidos.setOpaque(true);
-        pnlResumen.add(lblCapVencidos, new org.netbeans.lib.awtextra.AbsoluteConstraints(701, 84, 205, 28));
+        pnlResumen.add(lblCapVencidos, new org.netbeans.lib.awtextra.AbsoluteConstraints(710, 60, 205, 28));
 
-        pnlFondo.add(pnlResumen, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 105, 940, 135));
-        pnlResumen.getAccessibleContext().setAccessibleName("");
+        pnlFondo.add(pnlResumen, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 250, 940, 100));
 
         pnlModulos.setBackground(new java.awt.Color(233, 239, 245));
         pnlModulos.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
@@ -178,7 +199,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnTickets.setIconTextGap(10);
         btnTickets.setMargin(new java.awt.Insets(14, 14, 14, 14));
         btnTickets.addActionListener(this::btnTicketsActionPerformed);
-        pnlModulos.add(btnTickets, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 30, 440, 110));
+        pnlModulos.add(btnTickets, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 440, 110));
 
         btnUsuarios.setBackground(new java.awt.Color(108, 128, 150));
         btnUsuarios.setFont(new java.awt.Font("Dialog", 1, 20)); // NOI18N
@@ -191,7 +212,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnUsuarios.setIconTextGap(10);
         btnUsuarios.setMargin(new java.awt.Insets(14, 14, 2, 14));
         btnUsuarios.addActionListener(this::btnUsuariosActionPerformed);
-        pnlModulos.add(btnUsuarios, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 30, 440, 110));
+        pnlModulos.add(btnUsuarios, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 20, 440, 110));
 
         btnSLA.setBackground(new java.awt.Color(108, 128, 150));
         btnSLA.setFont(new java.awt.Font("Dialog", 1, 20)); // NOI18N
@@ -204,7 +225,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnSLA.setIconTextGap(10);
         btnSLA.setMargin(new java.awt.Insets(14, 14, 2, 14));
         btnSLA.addActionListener(this::btnSLAActionPerformed);
-        pnlModulos.add(btnSLA, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 155, 440, 110));
+        pnlModulos.add(btnSLA, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 140, 440, 110));
 
         btnReportes.setBackground(new java.awt.Color(108, 128, 150));
         btnReportes.setFont(new java.awt.Font("Dialog", 1, 20)); // NOI18N
@@ -217,24 +238,23 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnReportes.setIconTextGap(10);
         btnReportes.setMargin(new java.awt.Insets(14, 14, 2, 14));
         btnReportes.addActionListener(this::btnReportesActionPerformed);
-        pnlModulos.add(btnReportes, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 155, 440, 110));
+        pnlModulos.add(btnReportes, new org.netbeans.lib.awtextra.AbsoluteConstraints(480, 140, 440, 110));
 
-        pnlFondo.add(pnlModulos, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 255, 940, 285));
-        pnlModulos.getAccessibleContext().setAccessibleName("");
+        pnlFondo.add(pnlModulos, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 370, 940, 270));
 
         btnGuardarXML.setBackground(new java.awt.Color(36, 41, 46));
         btnGuardarXML.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnGuardarXML.setForeground(new java.awt.Color(255, 255, 255));
         btnGuardarXML.setText("Guardar Datos");
         btnGuardarXML.addActionListener(this::btnGuardarXMLActionPerformed);
-        pnlFondo.add(btnGuardarXML, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 560, 180, 36));
+        pnlFondo.add(btnGuardarXML, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 656, 180, 40));
 
         btnRecargarXML.setBackground(new java.awt.Color(36, 41, 46));
         btnRecargarXML.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnRecargarXML.setForeground(new java.awt.Color(255, 255, 255));
         btnRecargarXML.setText("Recargar Datos");
         btnRecargarXML.addActionListener(this::btnRecargarXMLActionPerformed);
-        pnlFondo.add(btnRecargarXML, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 560, 180, 36));
+        pnlFondo.add(btnRecargarXML, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 656, 180, 40));
 
         btnCerrarSesion.setBackground(new java.awt.Color(94, 96, 101));
         btnCerrarSesion.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
@@ -242,7 +262,55 @@ public class FormPrincipal extends javax.swing.JFrame {
         btnCerrarSesion.setText("Cerrar sesión");
         btnCerrarSesion.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
         btnCerrarSesion.addActionListener(this::btnCerrarSesionActionPerformed);
-        pnlFondo.add(btnCerrarSesion, new org.netbeans.lib.awtextra.AbsoluteConstraints(830, 560, 140, 36));
+        pnlFondo.add(btnCerrarSesion, new org.netbeans.lib.awtextra.AbsoluteConstraints(830, 656, 140, 40));
+
+        jPanel1.setBackground(new java.awt.Color(233, 239, 245));
+        jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lstTodosTickets.setBackground(new java.awt.Color(193, 204, 222));
+        lstTodosTickets.setForeground(new java.awt.Color(36, 41, 46));
+        jScrollPane1.setViewportView(lstTodosTickets);
+
+        jPanel1.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, 280, 100));
+
+        btnEliminar.setBackground(new java.awt.Color(36, 41, 46));
+        btnEliminar.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
+        btnEliminar.setForeground(new java.awt.Color(233, 239, 245));
+        btnEliminar.setText("ELIMINAR");
+        btnEliminar.setToolTipText("Aprobar solicitud de servicio (validación de jefatura)");
+        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
+        jPanel1.add(btnEliminar, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 60, 120, 60));
+
+        lblSolucion.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
+        lblSolucion.setForeground(new java.awt.Color(1, 62, 103));
+        lblSolucion.setText("Todos los tickets:");
+        jPanel1.add(lblSolucion, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 240, 18));
+
+        pnlFondo.add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 80, 460, 150));
+
+        jPanel2.setBackground(new java.awt.Color(233, 239, 245));
+        jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lstTicketsAprobar.setBackground(new java.awt.Color(193, 204, 222));
+        lstTicketsAprobar.setForeground(new java.awt.Color(36, 41, 46));
+        jScrollPane2.setViewportView(lstTicketsAprobar);
+
+        jPanel2.add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, 280, 100));
+
+        btnAprobar.setBackground(new java.awt.Color(108, 128, 150));
+        btnAprobar.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
+        btnAprobar.setForeground(new java.awt.Color(36, 41, 46));
+        btnAprobar.setText("APROBAR");
+        btnAprobar.setToolTipText("Aprobar solicitud de servicio (validación de jefatura)");
+        btnAprobar.addActionListener(this::btnAprobarActionPerformed);
+        jPanel2.add(btnAprobar, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 60, 120, 60));
+
+        lblSolucion1.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
+        lblSolucion1.setForeground(new java.awt.Color(1, 62, 103));
+        lblSolucion1.setText("Ticket a aprobar por jefatura: ");
+        jPanel2.add(lblSolucion1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 240, 18));
+
+        pnlFondo.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 80, 460, 150));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -252,7 +320,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlFondo, javax.swing.GroupLayout.PREFERRED_SIZE, 620, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(pnlFondo, javax.swing.GroupLayout.DEFAULT_SIZE, 715, Short.MAX_VALUE)
         );
 
         pack();
@@ -286,6 +354,49 @@ public class FormPrincipal extends javax.swing.JFrame {
         cerrarSesion();
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
+    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+        int indice = lstTodosTickets.getSelectedIndex();
+        if (indice == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un ticket de la lista.");
+            return;
+        }
+
+        String informacion = modeloTodosTickets.getElementAt(indice);
+        String codigo = informacion.split(" \\| ", 2)[0];
+        int respuesta = JOptionPane.showConfirmDialog(
+                this, "¿Está seguro de eliminar el ticket " + codigo + "?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            String autor = usuarioActual != null ? usuarioActual.getNombre() : "ADMINISTRADOR";
+            boolean eliminado = gestor.eliminarTicket(codigo, autor);
+            if (eliminado) {
+                // Guardar los cambios en XML.
+                gestor.guardarCambios();
+                // Actualizar la lista.
+                cargarTodosTickets();
+                JOptionPane.showMessageDialog(this, "El ticket " + codigo + " fue eliminado correctamente.");
+            } else {
+                JOptionPane.showMessageDialog(this, "No se encontró el ticket seleccionado.");
+            }
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(
+                    this, "Error al eliminar el ticket: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnEliminarActionPerformed
+
+    private void btnAprobarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAprobarActionPerformed
+        aprobarSolicitud();
+    }//GEN-LAST:event_btnAprobarActionPerformed
+
     // Muestra en el encabezado el nombre y el rol del usuario en sesión
     private void mostrarDatosDeSesion() {
         if (usuarioActual == null) {
@@ -307,13 +418,134 @@ public class FormPrincipal extends javax.swing.JFrame {
         Rol rol = usuarioActual.getRol();
         boolean esAdmin = (rol == Rol.ADMIN);
         boolean esTecnico = (rol == Rol.TECNICO);
-
         btnUsuarios.setEnabled(esAdmin);
         btnSLA.setEnabled(esAdmin || esTecnico);
         btnReportes.setEnabled(esAdmin);
         btnGuardarXML.setEnabled(esAdmin);
         btnRecargarXML.setEnabled(esAdmin);
         pnlResumen.setVisible(esAdmin || esTecnico);
+        // La aprobación de jefatura es exclusiva del administrador.
+        jPanel1.setVisible(esAdmin);
+    }
+
+    // Carga las solicitudes de servicio que necesitan aprobación.
+    private void cargarSolicitudesAprobar() {
+        modeloTicketsAprobar.clear();
+        if (gestor == null || usuarioActual == null || usuarioActual.getRol() != Rol.ADMIN) {
+            return;
+        }
+
+        List<TicketSoporte> tickets = gestor.listarTickets();
+        for (TicketSoporte ticket : tickets) {
+            if (ticket == null) {
+                continue;
+            }
+            // Solo se muestran solicitudes de servicio.
+            if (!(ticket instanceof SolicitudServicio solicitud)) {
+                continue;
+            }
+            // No mostrar solicitudes que ya fueron aprobadas
+            if (solicitud.isAprobadaPorJefatura()) {
+                continue;
+            }
+            // No mostrar solicitudes resueltas o cerradas
+            if (solicitud.getEstado() == EstadoTicket.RESUELTO || solicitud.getEstado() == EstadoTicket.CERRADO) {
+                continue;
+            }
+
+            String jefe = solicitud.getJefeAprobador();
+            if (jefe == null || jefe.isBlank()) {
+                jefe = "Sin jefe indicado";
+            }
+
+            String elemento = solicitud.getCodigo() + " | Jefe: " + jefe;
+            modeloTicketsAprobar.addElement(elemento);
+        }
+        // Habilitar el botón solamente si hay solicitudes pendientes.
+        btnAprobar.setEnabled(!modeloTicketsAprobar.isEmpty());
+    }
+
+    // Registra la aprobación de jefatura.
+    private void aprobarSolicitud() {
+        if (gestor == null || usuarioActual == null || usuarioActual.getRol() != Rol.ADMIN) {
+            JOptionPane.showMessageDialog(this, "Solo el administrador puede aprobar solicitudes.");
+            return;
+        }
+
+        String seleccionado = lstTicketsAprobar.getSelectedValue();
+        if (seleccionado == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Selecciona una solicitud de la lista.");
+            return;
+        }
+        // Obtener el código del ticket.
+        String codigo = seleccionado.split(" \\| ")[0];
+        TicketSoporte ticket = gestor.buscarTicket(codigo);
+        if (!(ticket instanceof SolicitudServicio solicitud)) {
+            JOptionPane.showMessageDialog(this, "La solicitud seleccionada ya no existe o no es válida.");
+            cargarSolicitudesAprobar();
+            return;
+        }
+
+        if (solicitud.isAprobadaPorJefatura()) {
+            JOptionPane.showMessageDialog(this, "Esta solicitud ya fue aprobada.");
+            cargarSolicitudesAprobar();
+            return;
+        }
+
+        if (solicitud.getEstado() == EstadoTicket.RESUELTO || solicitud.getEstado() == EstadoTicket.CERRADO) {
+            JOptionPane.showMessageDialog(this, "La solicitud ya está resuelta o cerrada.");
+            cargarSolicitudesAprobar();
+            return;
+        }
+
+        String jefe = solicitud.getJefeAprobador();
+        if (jefe == null || jefe.isBlank()) {
+            jefe = "Sin jefe indicado";
+        }
+
+        int confirmar = JOptionPane.showConfirmDialog(
+                this, "¿Deseas aprobar la solicitud " + codigo + "?\n" + "Jefe indicado: " + jefe,
+                "Aprobar solicitud", JOptionPane.YES_NO_OPTION);
+        if (confirmar != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            solicitud.validarAprobacion(usuarioActual.getNombre());
+            gestor.registrarEvento(
+                    codigo, usuarioActual.getNombre(),
+                    "APROBACION_JEFATURA",
+                    "Solicitud aprobada. Jefe indicado: " + jefe);
+            gestor.guardarCambios();
+            JOptionPane.showMessageDialog(this, "La solicitud " + codigo + " fue aprobada correctamente.");
+            // Actualizar la lista para retirar la solicitud aprobada.
+            cargarSolicitudesAprobar();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo aprobar la solicitud: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void cargarTodosTickets() {
+        modeloTodosTickets.clear();
+        if (gestor == null) {
+            return;
+        }
+
+        for (TicketSoporte ticket : gestor.listarTickets()) {
+            if (ticket == null) {
+                continue;
+            }
+            modeloTodosTickets.addElement(
+                    ticket.getCodigo()
+                    + " | " + ticket.getTitulo()
+                    + " | " + ticket.getEstado()
+            );
+        }
+        lstTodosTickets.revalidate();
+        lstTodosTickets.repaint();
+        //System.out.println("Todos los tickets: " + modeloTodosTickets.size());
     }
 
     /**
@@ -328,17 +560,17 @@ public class FormPrincipal extends javax.swing.JFrame {
     }
 
     // Abre Gestión de Tickets: la vista del solicitante o la del técnico/admin
-private void abrirTickets() {
-    if (usuarioActual != null && usuarioActual.getRol() == Rol.SOLICITANTE) {
-        mostrar(new FormTicketSolicitante(
-                usuarioActual,
-                personal,
-                gestor
-        ));
-    } else {
-        mostrar(new FormTicketTecnico(gestor, usuarioActual));
+    private void abrirTickets() {
+        if (usuarioActual != null && usuarioActual.getRol() == Rol.SOLICITANTE) {
+            mostrar(new FormTicketSolicitante(
+                    usuarioActual,
+                    personal,
+                    gestor
+            ));
+        } else {
+            mostrar(new FormTicketTecnico(gestor, usuarioActual));
+        }
     }
-}
 
     // Muestra el fomrulario de Usuarios
     private void abrirUsuarios() {
@@ -352,7 +584,11 @@ private void abrirTickets() {
 
     //  Muestra el formulario de Reportes
     private void abrirReportes() {
-        mostrar(new FormReportes());
+        if (gestor == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "No se recibió el gestor del sistema.");
+            return;
+        }
+        mostrar(new FormReportes(gestor));
     }
 
     // Fuerza el volcado de los datos en memoria hacia los archivos XML
@@ -384,6 +620,8 @@ private void abrirTickets() {
         ventanasAbiertas.forEach(javax.swing.JFrame::dispose);
         ventanasAbiertas.clear();
         personal = gestor.listarPersonal();
+        cargarTodosTickets();
+        cargarSolicitudesAprobar();
 
         // Si el usuario en sesión ya no existe en el XML, se devuelve al Login
         if (usuarioActual != null && gestor.buscarPersona(usuarioActual.getId()) == null) {
@@ -421,23 +659,33 @@ private void abrirTickets() {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAprobar;
     private javax.swing.JButton btnCerrarSesion;
+    private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnGuardarXML;
     private javax.swing.JButton btnRecargarXML;
     private javax.swing.JButton btnReportes;
     private javax.swing.JButton btnSLA;
     private javax.swing.JButton btnTickets;
     private javax.swing.JButton btnUsuarios;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JLabel lblAbiertos;
     private javax.swing.JLabel lblCapAbiertos;
     private javax.swing.JLabel lblCapActivos;
     private javax.swing.JLabel lblCapEscalados;
     private javax.swing.JLabel lblCapVencidos;
     private javax.swing.JLabel lblEscalados;
+    private javax.swing.JLabel lblSolucion;
+    private javax.swing.JLabel lblSolucion1;
     private javax.swing.JLabel lblTitulo;
     private javax.swing.JLabel lblTotalActivos;
     private javax.swing.JLabel lblUsuario;
     private javax.swing.JLabel lblVencidos;
+    private javax.swing.JList<String> lstTicketsAprobar;
+    private javax.swing.JList<String> lstTodosTickets;
     private javax.swing.JPanel pnlEncabezado;
     private javax.swing.JPanel pnlFondo;
     private javax.swing.JPanel pnlModulos;

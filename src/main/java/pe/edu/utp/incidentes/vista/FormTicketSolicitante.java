@@ -309,7 +309,7 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         pnlEncabezado.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         lblTitulo.setFont(new java.awt.Font("Dialog", 1, 22)); // NOI18N
-        lblTitulo.setForeground(new java.awt.Color(255, 255, 255));
+        lblTitulo.setForeground(new java.awt.Color(223, 228, 238));
         lblTitulo.setText("FORMULARIOS DE REQUERIMIENTO");
         pnlEncabezado.add(lblTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 8, 600, 40));
 
@@ -326,12 +326,12 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         pnlDatos.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         btnCerrarCaso.setBackground(new java.awt.Color(108, 128, 150));
-        btnCerrarCaso.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        btnCerrarCaso.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
         btnCerrarCaso.setForeground(new java.awt.Color(193, 204, 222));
         btnCerrarCaso.setText("Cerrar caso");
         btnCerrarCaso.setToolTipText("Confirmar la solución y cerrar el ticket");
         btnCerrarCaso.addActionListener(this::btnCerrarCasoActionPerformed);
-        pnlDatos.add(btnCerrarCaso, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 230, 117, 34));
+        pnlDatos.add(btnCerrarCaso, new org.netbeans.lib.awtextra.AbsoluteConstraints(177, 230, 140, 34));
 
         jLabel4.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(38, 49, 68));
@@ -340,7 +340,7 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
 
         jScrollPane1.setViewportView(lstTicketsResueltos);
 
-        pnlDatos.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 350, 70));
+        pnlDatos.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 310, 70));
 
         txaSolucion.setEditable(false);
         txaSolucion.setBackground(new java.awt.Color(223, 228, 238));
@@ -353,9 +353,9 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         txaSolucion.setBorder(null);
         scrSolucion.setViewportView(txaSolucion);
 
-        pnlDatos.add(scrSolucion, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 120, 350, 100));
+        pnlDatos.add(scrSolucion, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 120, 310, 100));
 
-        pnlFondo.add(pnlDatos, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 380, 370, 280));
+        pnlFondo.add(pnlDatos, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 380, 330, 280));
 
         tblTickets.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -376,8 +376,14 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         tblTickets.setRowHeight(22);
         tblTickets.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         scrTickets.setViewportView(tblTickets);
+        if (tblTickets.getColumnModel().getColumnCount() > 0) {
+            tblTickets.getColumnModel().getColumn(0).setPreferredWidth(30);
+            tblTickets.getColumnModel().getColumn(2).setPreferredWidth(100);
+            tblTickets.getColumnModel().getColumn(3).setPreferredWidth(30);
+            tblTickets.getColumnModel().getColumn(4).setPreferredWidth(40);
+        }
 
-        pnlFondo.add(scrTickets, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 200, 670, 460));
+        pnlFondo.add(scrTickets, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 200, 710, 460));
 
         jPanel2.setBackground(new java.awt.Color(36, 41, 46));
 
@@ -408,7 +414,7 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblFiltroTipo1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cmbFiltroTipo1, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 107, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 147, Short.MAX_VALUE)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblFiltroEstado1, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cmbFiltroEstado1, javax.swing.GroupLayout.PREFERRED_SIZE, 245, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -430,21 +436,22 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
                 .addContainerGap(12, Short.MAX_VALUE))
         );
 
-        pnlFondo.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 70, 670, 80));
+        pnlFondo.add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 70, 710, 80));
 
         txtBusqueda.setBackground(new java.awt.Color(193, 204, 222));
-        pnlFondo.add(txtBusqueda, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 160, 250, -1));
+        pnlFondo.add(txtBusqueda, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 160, 250, -1));
 
         jLabel1.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(223, 228, 238));
         jLabel1.setText("Buscar por nombre :");
-        pnlFondo.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 160, -1, 30));
+        pnlFondo.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 160, -1, 30));
 
         btnCola.setBackground(new java.awt.Color(38, 49, 68));
         btnCola.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         btnCola.setForeground(new java.awt.Color(108, 128, 150));
         btnCola.setText("Cola por prioridad");
         btnCola.setToolTipText("Tickets pendientes ordenados por prioridad");
-        pnlFondo.add(btnCola, new org.netbeans.lib.awtextra.AbsoluteConstraints(910, 160, 160, 30));
+        pnlFondo.add(btnCola, new org.netbeans.lib.awtextra.AbsoluteConstraints(920, 160, 160, 30));
 
         pnlDatos1.setBackground(new java.awt.Color(193, 204, 222));
         pnlDatos1.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
@@ -453,36 +460,36 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
         btnReqCambio.setBackground(new java.awt.Color(108, 128, 150));
         btnReqCambio.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
         btnReqCambio.setForeground(new java.awt.Color(223, 228, 238));
-        btnReqCambio.setText("Requerimiento Solicitud de Cambio");
+        btnReqCambio.setText("Requerimiento Solicitud Cambio");
         btnReqCambio.setToolTipText("Derivar el ticket a un nivel superior");
         btnReqCambio.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
         btnReqCambio.addActionListener(this::btnReqCambioActionPerformed);
-        pnlDatos1.add(btnReqCambio, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 330, 60));
+        pnlDatos1.add(btnReqCambio, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 290, 60));
 
         btnReqIncidente.setBackground(new java.awt.Color(36, 41, 46));
         btnReqIncidente.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
         btnReqIncidente.setForeground(new java.awt.Color(223, 228, 238));
-        btnReqIncidente.setText("Requerimiento de Incidente");
+        btnReqIncidente.setText("Requerimiento  Incidente");
         btnReqIncidente.setToolTipText("Derivar el ticket a un nivel superior");
         btnReqIncidente.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
         btnReqIncidente.addActionListener(this::btnReqIncidenteActionPerformed);
-        pnlDatos1.add(btnReqIncidente, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 60, 330, 60));
+        pnlDatos1.add(btnReqIncidente, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 60, 290, 60));
 
         btnReqServicio.setBackground(new java.awt.Color(38, 49, 68));
         btnReqServicio.setFont(new java.awt.Font("Dialog", 1, 15)); // NOI18N
         btnReqServicio.setForeground(new java.awt.Color(223, 228, 238));
-        btnReqServicio.setText("Requerimiento Solicitud de Servicio");
+        btnReqServicio.setText("Requerimiento Solicitud Servicio");
         btnReqServicio.setToolTipText("Derivar el ticket a un nivel superior");
         btnReqServicio.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
         btnReqServicio.addActionListener(this::btnReqServicioActionPerformed);
-        pnlDatos1.add(btnReqServicio, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, 330, 60));
+        pnlDatos1.add(btnReqServicio, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, 290, 60));
 
         jLabel3.setFont(new java.awt.Font("Dialog", 1, 16)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(38, 49, 68));
         jLabel3.setText("Seleccionar Requerimiento :");
         pnlDatos1.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, -1, -1));
 
-        pnlFondo.add(pnlDatos1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 70, 370, 290));
+        pnlFondo.add(pnlDatos1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 70, 330, 290));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -505,13 +512,13 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
     }//GEN-LAST:event_btnReqIncidenteActionPerformed
 
     private void btnReqServicioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReqServicioActionPerformed
-        TicketServicio ventana = new TicketServicio(usuarioActual);
+        TicketServicio ventana = new TicketServicio(usuarioActual, gestor, this::cargarMisTickets);
         ventana.setLocationRelativeTo(this);
         ventana.setVisible(true);
     }//GEN-LAST:event_btnReqServicioActionPerformed
 
     private void btnReqCambioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReqCambioActionPerformed
-        TicketCambio ventana = new TicketCambio(usuarioActual);
+        TicketCambio ventana = new TicketCambio(usuarioActual, gestor, this::cargarMisTickets);
         ventana.setLocationRelativeTo(this);
         ventana.setVisible(true);
     }//GEN-LAST:event_btnReqCambioActionPerformed
@@ -531,7 +538,7 @@ public class FormTicketSolicitante extends javax.swing.JFrame {
                     "No se encontró el ticket.");
             return;
         }
-        if (!usuarioActual.getId().equals( ticket.getIdSolicitante())) {
+        if (!usuarioActual.getId().equals(ticket.getIdSolicitante())) {
             Mensajes.advertencia(this, "No puede cerrar tickets de otros solicitantes.");
             return;
         }

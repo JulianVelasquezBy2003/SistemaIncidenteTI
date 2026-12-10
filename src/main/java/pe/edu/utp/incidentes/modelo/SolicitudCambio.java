@@ -17,10 +17,12 @@ public class SolicitudCambio extends TicketSoporte {
     private LocalDateTime ventanaMantenimiento;
     private boolean aprobado;
 
+    
     // Constructor vacío, usado al reconstruir el ticket desde XML
     public SolicitudCambio() {
         super();
         this.planRollback = "";
+        
     }
 
     // Crea una solicitud de cambio nueva, pendiente de aprobación

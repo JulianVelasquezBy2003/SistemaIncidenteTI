@@ -77,4 +77,60 @@
         <accion>ESCALAMIENTO_TICKET</accion>
         <detalle>El ticket fue escalado a un nivel superior.</detalle>
     </evento>
+    <evento id="E012">
+        <codigoTicket>TK-0002</codigoTicket>
+        <fecha>2026-12-09T19:29:34</fecha>
+        <autor>Administrador General</autor>
+        <accion>APROBACION_JEFATURA</accion>
+        <detalle>Solicitud validada por la jefatura. Jefe indicado por el solicitante: (sin definir)</detalle>
+    </evento>
+    <evento id="E013">
+        <codigoTicket>TK-0002</codigoTicket>
+        <fecha>2026-12-09T19:31:04</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>ESCALAMIENTO_TICKET</accion>
+        <detalle>El ticket fue escalado a un nivel superior.</detalle>
+    </evento>
+    <evento id="E014">
+        <codigoTicket>TK-0004</codigoTicket>
+        <fecha>2026-12-09T19:31:25</fecha>
+        <autor>Angela Cano Mamani</autor>
+        <accion>NOTA_TECNICA</accion>
+        <detalle>Se agregó una nota al historial del ticket.</detalle>
+    </evento>
+    <evento id="E015">
+        <codigoTicket>TK-0005</codigoTicket>
+        <fecha>2026-12-09T20:48:14</fecha>
+        <autor>P001</autor>
+        <accion>CREACION_TICKET</accion>
+        <detalle>Se registró el ticket: Prueba1</detalle>
+    </evento>
+    <evento id="E016">
+        <codigoTicket>TK-0005</codigoTicket>
+        <fecha>2026-12-09T20:48:54</fecha>
+        <autor>Administrador General</autor>
+        <accion>APROBACION_JEFATURA</accion>
+        <detalle>Solicitud aprobada. Jefe indicado: Julian Velasquez</detalle>
+    </evento>
+    <evento id="E017">
+        <codigoTicket>TK-0006</codigoTicket>
+        <fecha>2026-12-09T22:20:13</fecha>
+        <autor>P001</autor>
+        <accion>CREACION_TICKET</accion>
+        <detalle>Se registró el ticket: Prueba1</detalle>
+    </evento>
+    <evento id="E018">
+        <codigoTicket>TK-0006</codigoTicket>
+        <fecha>2026-12-09T23:18:45</fecha>
+        <autor>Administrador General</autor>
+        <accion>ELIMINACION_TICKET</accion>
+        <detalle>Se eliminó el ticket: Prueba1</detalle>
+    </evento>
+    <evento id="E019">
+        <codigoTicket>TK-0005</codigoTicket>
+        <fecha>2026-12-09T23:18:47</fecha>
+        <autor>Administrador General</autor>
+        <accion>ELIMINACION_TICKET</accion>
+        <detalle>Se eliminó el ticket: Prueba1</detalle>
+    </evento>
 </bitacora>

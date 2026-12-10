@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<tickets>
+    <ticket codigo="TK-0001" tipo="Incidente">
+        <titulo>Sin red en laboratorio 3</titulo>
+        <descripcion>Ningún equipo del laboratorio tiene conexión.</descripcion>
+        <fechaCreacion>2026-11-05T09:30</fechaCreacion>
+        <fechaResolucion/>
+        <estado>ESCALADO</estado>
+        <prioridad>ALTA</prioridad>
+        <idSolicitante>P001</idSolicitante>
+        <idTecnico>T001</idTecnico>
+        <solucion/>
+        <categoria>RED</categoria>
+        <critico>true</critico>
+        <minutosFueraServicio>45</minutosFueraServicio>
+        <historial>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:03:38">avanzando</nota>
+        </historial>
+    </ticket>
+    <ticket codigo="TK-0002" tipo="SolicitudServicio">
+        <titulo>Instalación de Visual Studio</titulo>
+        <descripcion>Se requiere para el curso de programación.</descripcion>
+        <fechaCreacion>2026-11-05T10:00</fechaCreacion>
+        <fechaResolucion/>
+        <estado>ESCALADO</estado>
+        <prioridad>ALTA</prioridad>
+        <idSolicitante>P001</idSolicitante>
+        <idTecnico/>
+        <solucion/>
+        <aprobadaPorJefatura>true</aprobadaPorJefatura>
+        <jefeAprobador>Administrador General</jefeAprobador>
+        <historial>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:05:50">se dejo de avanzar</nota>
+        </historial>
+    </ticket>
+    <ticket codigo="TK-0003" tipo="SolicitudCambio">
+        <titulo>Actualización del firewall</titulo>
+        <descripcion>Parche de seguridad mayor.</descripcion>
+        <fechaCreacion>2026-11-05T11:15</fechaCreacion>
+        <fechaResolucion/>
+        <estado>ESCALADO</estado>
+        <prioridad>ALTA</prioridad>
+        <idSolicitante>P001</idSolicitante>
+        <idTecnico>T001</idTecnico>
+        <solucion/>
+        <nivelRiesgo>ALTO</nivelRiesgo>
+        <planRollback>Restaurar el respaldo de configuración previo.</planRollback>
+        <ventanaMantenimiento>2026-11-08T02:00</ventanaMantenimiento>
+        <aprobado>false</aprobado>
+        <historial>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:03:38">avanzando</nota>
+        </historial>
+    </ticket>
+    <ticket codigo="TK-0004" tipo="Incidente">
+        <titulo>PruebaTicketIncidente</titulo>
+        <descripcion>Hola</descripcion>
+        <fechaCreacion>2026-12-09T13:38:59</fechaCreacion>
+        <fechaResolucion>2026-12-09T14:17:26</fechaResolucion>
+        <estado>CERRADO</estado>
+        <prioridad>MEDIA</prioridad>
+        <idSolicitante>P001</idSolicitante>
+        <idTecnico>T001</idTecnico>
+        <solucion>Solucionado</solucion>
+        <categoria>HARDWARE</categoria>
+        <critico>false</critico>
+        <minutosFueraServicio>0</minutosFueraServicio>
+        <historial>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-09T19:31:25">as</nota>
+        </historial>
+    </ticket>
+</tickets>

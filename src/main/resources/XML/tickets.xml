@@ -22,13 +22,13 @@
         <descripcion>Se requiere para el curso de programación.</descripcion>
         <fechaCreacion>2026-11-05T10:00</fechaCreacion>
         <fechaResolucion/>
-        <estado>ABIERTO</estado>
-        <prioridad>MEDIA</prioridad>
+        <estado>ESCALADO</estado>
+        <prioridad>ALTA</prioridad>
         <idSolicitante>P001</idSolicitante>
         <idTecnico/>
         <solucion/>
-        <aprobadaPorJefatura>false</aprobadaPorJefatura>
-        <jefeAprobador/>
+        <aprobadaPorJefatura>true</aprobadaPorJefatura>
+        <jefeAprobador>Administrador General</jefeAprobador>
         <historial>
             <nota autor="Angela Cano Mamani" fecha="2026-12-03T16:05:50">se dejo de avanzar</nota>
         </historial>
@@ -64,6 +64,8 @@
         <categoria>HARDWARE</categoria>
         <critico>false</critico>
         <minutosFueraServicio>0</minutosFueraServicio>
-        <historial/>
+        <historial>
+            <nota autor="Angela Cano Mamani" fecha="2026-12-09T19:31:25">as</nota>
+        </historial>
     </ticket>
 </tickets>

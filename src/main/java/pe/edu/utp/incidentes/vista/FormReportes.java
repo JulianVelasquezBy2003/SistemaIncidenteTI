@@ -3,17 +3,36 @@ package pe.edu.utp.incidentes.vista;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+import pe.edu.utp.incidentes.modelo.TicketSoporte;
+import pe.edu.utp.incidentes.modelo.Incidente;
+import pe.edu.utp.incidentes.modelo.CategoriaIncidente;
+import pe.edu.utp.incidentes.servicio.GestorSistema;
+
 /**
- * Formulario de Reportes y Analítica Operativa. Muestra métricas calculadas
- * con la Streams API: incidentes resueltos por técnico, tiempo promedio de
+ * Formulario de Reportes y Analítica Operativa. Muestra métricas calculadas con
+ * la Streams API: incidentes resueltos por técnico, tiempo promedio de
  * resolución y distribución de fallas por categoría.
  *
  * @author Julian
  */
 public class FormReportes extends javax.swing.JFrame {
 
-    /** Constructor del formulario. */
+    private GestorSistema gestor;
+
+// Constructor para el diseñador de NetBeans
     public FormReportes() {
+        this(null);
+    }
+
+// Constructor utilizado por el sistema.
+    public FormReportes(GestorSistema gestor) {
+        this.gestor = gestor;
         initComponents();
     }
 
@@ -267,8 +286,26 @@ public class FormReportes extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGenerarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGenerarActionPerformed
-        // TODO: calcular con stream() + Collectors.groupingBy / averagingDouble y llenar las tablas
-        Mensajes.pendiente(this, "Generar reportes");
+        if (gestor == null) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "No se recibió el gestor del sistema.", "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            // Obtener tickets según el filtro seleccionado.
+            List<TicketSoporte> tickets = obtenerTicketsFiltrados();
+            // Generar los tres reportes.
+            generarReportePorTecnico(tickets);
+            generarReporteTiempoPromedio(tickets);
+            generarReportePorCategoria(tickets);
+            // Actualizar los indicadores.
+            actualizarIndicadores(tickets);
+            javax.swing.JOptionPane.showMessageDialog(this, "Los reportes se generaron correctamente.");
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Error al generar reportes: " + e.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnGenerarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
@@ -287,6 +324,125 @@ public class FormReportes extends javax.swing.JFrame {
     private void vaciarTabla(JTable tabla) {
         DefaultTableModel modelo = (DefaultTableModel) tabla.getModel();
         modelo.setRowCount(0);
+    }
+
+    // Obtiene los tickets según el tipo seleccionado
+    private List<TicketSoporte> obtenerTicketsFiltrados() {
+        String filtro = cmbFiltroTipo.getSelectedItem().toString();
+        return gestor.listarTickets()
+                .stream().filter(t -> filtro.equals("TODOS") || t.getTipo().equalsIgnoreCase(filtro.replace("_", "")))
+                .collect(Collectors.toList());
+    }
+
+    // Cuenta los tickets resueltos por cada técnico
+    private void generarReportePorTecnico(List<TicketSoporte> tickets) {
+        DefaultTableModel modelo = (DefaultTableModel) tblPorTecnico.getModel();
+        modelo.setRowCount(0);
+        Map<String, Long> resultados = tickets.stream()
+                .filter(TicketSoporte::isResuelto)
+                .filter(t -> t.getIdTecnico() != null && !t.getIdTecnico().isBlank())
+                .collect(Collectors.groupingBy(TicketSoporte::getIdTecnico, Collectors.counting()));
+
+        resultados.entrySet()
+                .stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue()
+                        .reversed())
+                .forEach(entry -> {
+                    var tecnico = gestor.buscarTecnico(entry.getKey());
+                    String nombre = tecnico != null ? tecnico.getNombre() : entry.getKey();
+                    modelo.addRow(new Object[]{
+                        nombre, entry.getValue()
+                    });
+                });
+    }
+
+    // Calcula el tiempo promedio de resolución por tipo de ticket.
+    private void generarReporteTiempoPromedio(List<TicketSoporte> tickets) {
+        DefaultTableModel modelo = (DefaultTableModel) tblTiempoPromedio.getModel();
+        modelo.setRowCount(0);
+
+        List<TicketSoporte> resueltos = tickets.stream()
+                .filter(TicketSoporte::isResuelto)
+                .filter(t -> t.getFechaCreacion() != null && t.getFechaResolucion() != null)
+                .collect(Collectors.toList());
+
+        // Agrupar por tipo y calcular el promedio en horas.
+        Map<String, Double> promedios = resueltos.stream()
+                .collect(Collectors.groupingBy(TicketSoporte::getTipo,
+                        Collectors.averagingDouble(t
+                                -> Duration.between(t.getFechaCreacion(), t.getFechaResolucion()).toMinutes() / 60.0)));
+
+        // Contar los tickets de cada tipo.
+        Map<String, Long> cantidades = resueltos.stream()
+                .collect(Collectors.groupingBy(TicketSoporte::getTipo, Collectors.counting()
+                ));
+
+        promedios.entrySet()
+                .stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    String tipo = entry.getKey();
+                    double promedio = entry.getValue();
+                    long cantidad = cantidades.get(tipo);
+                    modelo.addRow(new Object[]{
+                        tipo, String.format(Locale.US, "%.2f", promedio), cantidad
+                    });
+                });
+    }
+
+    // Cuenta los incidentes por categoría
+    private void generarReportePorCategoria(List<TicketSoporte> tickets) {
+        DefaultTableModel modelo = (DefaultTableModel) tblPorCategoria.getModel();
+        modelo.setRowCount(0);
+        List<Incidente> incidentes = tickets.stream()
+                .filter(Incidente.class::isInstance)
+                .map(Incidente.class::cast)
+                .filter(i -> i.getCategoria() != null)
+                .collect(Collectors.toList());
+
+        // Agrupar los incidentes por categoría.
+        Map<CategoriaIncidente, Long> cantidades = incidentes.stream()
+                .collect(Collectors.groupingBy(
+                        Incidente::getCategoria,
+                        Collectors.counting()
+                ));
+        long total = incidentes.size();
+
+        // Mostrar todas las categorías existentes.
+        for (CategoriaIncidente categoria : CategoriaIncidente.values()) {
+            long cantidad = cantidades.getOrDefault(categoria, 0L);
+            double porcentaje = total > 0 ? cantidad * 100.0 / total : 0;
+            modelo.addRow(new Object[]{
+                categoria.name(),
+                cantidad,
+                String.format(Locale.US, "%.2f%%", porcentaje)
+            });
+        }
+    }
+
+    // Actualiza los indicadores generales
+    private void actualizarIndicadores(List<TicketSoporte> tickets) {
+        long total = tickets.size();
+        long resueltos = tickets.stream()
+                .filter(TicketSoporte::isResuelto).count();
+
+        long criticos = tickets.stream()
+                .filter(Incidente.class::isInstance)
+                .map(Incidente.class::cast)
+                .filter(Incidente::isCritico).count();
+
+        double promedio = tickets.stream()
+                .filter(TicketSoporte::isResuelto)
+                .filter(t -> t.getFechaCreacion() != null && t.getFechaResolucion() != null)
+                .mapToDouble(t -> Duration.between(
+                t.getFechaCreacion(),
+                t.getFechaResolucion()).toMinutes() / 60.0)
+                .average().orElse(0.0);
+
+        lblTotalTickets.setText(String.valueOf(total));
+        lblResueltos.setText(String.valueOf(resueltos));
+        lblTiempoPromedio.setText(String.format(Locale.US, "%.2f", promedio));
+        lblCriticos.setText(String.valueOf(criticos));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

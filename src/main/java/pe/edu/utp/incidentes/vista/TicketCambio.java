@@ -1,25 +1,20 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package pe.edu.utp.incidentes.vista;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import pe.edu.utp.incidentes.modelo.Persona;
-
+import java.time.format.ResolverStyle;
 import java.time.format.DateTimeParseException;
 import javax.swing.JOptionPane;
 
+import pe.edu.utp.incidentes.modelo.Persona;
 import pe.edu.utp.incidentes.modelo.SolicitudCambio;
 import pe.edu.utp.incidentes.modelo.Prioridad;
 import pe.edu.utp.incidentes.modelo.NivelRiesgo;
 import pe.edu.utp.incidentes.servicio.GestorSistema;
 
 /**
- *
- * @author angel
+ * @author Angela
  */
 public class TicketCambio extends javax.swing.JFrame {
 
@@ -27,6 +22,7 @@ public class TicketCambio extends javax.swing.JFrame {
 
     private GestorSistema gestor;
     private Runnable alCrear;
+    private LocalDateTime ventanaMantenimiento;
 
     /**
      * Creates new form TicketCambio
@@ -43,6 +39,7 @@ public class TicketCambio extends javax.swing.JFrame {
         initComponents();
         this.gestor = gestor;
         this.alCrear = alCrear;
+
         if (usuarioActual != null) {
             txtCodigo.setText(usuarioActual.getId());
         } else {
@@ -55,68 +52,88 @@ public class TicketCambio extends javax.swing.JFrame {
     }
 
     
-    // Registra una solicitud de cambio tecnológico.
-    private void registrarCambio() {
-        if (gestor == null) {
-            Mensajes.error(this, "No se recibió el gestor del sistema.");
-            return;
+// Registra una solicitud de cambio 
+private void registrarCambio() {
+    if (gestor == null) {
+        Mensajes.error(this, "No se recibió el gestor del sistema.");
+        return;
+    }
+    String titulo = txtTitulo.getText().trim();
+    String descripcion = txaDescripcion3.getText().trim();
+    String rollback = txaRollback.getText().trim();
+
+    if (titulo.isEmpty() || descripcion.isEmpty() || rollback.isEmpty()) {
+        Mensajes.advertencia(this,
+                "Complete el título, descripción y plan de rollback.");
+        return;
+    }
+
+    // Obtener la fecha y hora escritas en los JTextField.
+    LocalDateTime ventana = seleccionarVentanaMantenimiento();
+    if (ventana == null) {
+        return;
+    }
+
+    try {
+        String codigo = gestor.generarCodigoTicket();
+        Prioridad prioridad = Prioridad.valueOf( cmbPrioridad3.getSelectedItem().toString() );
+        NivelRiesgo riesgo = NivelRiesgo.valueOf( cmbRiesgo.getSelectedItem().toString() );
+        SolicitudCambio cambio = new SolicitudCambio(
+        codigo,
+        titulo,
+        descripcion,
+        prioridad,
+        txtCodigo.getText(),
+        riesgo,
+        rollback,
+        ventana
+);
+
+        if (gestor.registrarTicket(cambio)) {
+            gestor.guardarCambios();
+            Mensajes.info(this,
+                    "Solicitud de cambio registrada.\n"
+                    + "Código: " + codigo
+                    + "\nVentana de mantenimiento: "
+                    + ventana.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+                    + "\nEvaluación: " + cambio.evaluarRiesgo()
+                    + "\nPendiente de aprobación.");
+            if (alCrear != null) {
+                alCrear.run();
+            }
+            dispose();
+        } else {
+            Mensajes.error(this, "No se pudo registrar la solicitud.");
         }
+    } catch (Exception e) {
+        Mensajes.error(this,
+                "Error al registrar: " + e.getMessage());
+    }
+}
 
-        String titulo = txtTitulo.getText().trim();
-        String descripcion = txaDescripcion3.getText().trim();
-        String rollback = txaRollback.getText().trim();
 
-        if (titulo.isEmpty() || descripcion.isEmpty() || rollback.isEmpty()) {
-            Mensajes.advertencia(this, "Complete el título, descripción y plan de rollback.");
-            return;
-        }
-
-        // Solicitar la ventana de mantenimiento.
-        String fechaTexto = JOptionPane.showInputDialog(
-                this, "Ingrese la fecha y hora de mantenimiento:\n"
-                + "Formato: dd/MM/yyyy HH:mm", "Ventana de mantenimiento", JOptionPane.QUESTION_MESSAGE);
-
-        if (fechaTexto == null || fechaTexto.isBlank()) {
-            return;
+    private LocalDateTime seleccionarVentanaMantenimiento() {
+        String fechaTexto = txtFechaMantenimiento.getText().trim();
+        String horaTexto = txtHoraMantenimiento.getText().trim();
+        if (fechaTexto.isEmpty() || horaTexto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingrese la fecha y hora de mantenimiento.");
+            return null;
         }
 
         try {
-            DateTimeFormatter formato  = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-            LocalDateTime ventana = LocalDateTime.parse(fechaTexto.trim(), formato);
-            if (!ventana.isAfter(LocalDateTime.now())) {
-                Mensajes.advertencia(this, "La ventana debe ser una fecha futura.");
-                return;
-            }
-            String codigo = gestor.generarCodigoTicket();
-            Prioridad prioridad = Prioridad.valueOf( cmbPrioridad3.getSelectedItem().toString() );
-            NivelRiesgo riesgo = NivelRiesgo.valueOf(cmbRiesgo.getSelectedItem().toString() );
-            SolicitudCambio cambio = new SolicitudCambio(
-                    codigo,
-                    titulo,
-                    descripcion,
-                    prioridad,
-                    txtCodigo.getText(),
-                    riesgo,
-                    rollback,
-                    ventana
-            );
+            DateTimeFormatter formato = DateTimeFormatter
+                    .ofPattern("dd/MM/uuuu HH:mm")
+                    .withResolverStyle(ResolverStyle.STRICT);
+            LocalDateTime ventana = LocalDateTime.parse(fechaTexto + " " + horaTexto, formato);
 
-            if (gestor.registrarTicket(cambio)) {
-                gestor.guardarCambios();
-                Mensajes.info(this, "Solicitud de cambio registrada.\n" + "Código: " + codigo
-                        + "\nEvaluación: " + cambio.evaluarRiesgo()
-                        + "\nPendiente de aprobación.");
-                if (alCrear != null) {
-                    alCrear.run();
-                }
-                dispose();
-            } else {
-                Mensajes.error(this, "No se pudo registrar la solicitud.");
+            if (!ventana.isAfter(LocalDateTime.now())) {
+                JOptionPane.showMessageDialog(this, "La fecha y hora deben ser futuras.");
+                return null;
             }
+            return ventana;
         } catch (DateTimeParseException e) {
-            Mensajes.advertencia(this, "Formato incorrecto. Utilice dd/MM/yyyy HH:mm.");
-        } catch (Exception e) {
-            Mensajes.error(this, "Error al registrar: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Formato incorrecto.\nFecha: dd/MM/yyyy\nHora: HH:mm");
+            return null;
         }
     }
 
@@ -145,15 +162,18 @@ public class TicketCambio extends javax.swing.JFrame {
         lblDescripcion1 = new javax.swing.JLabel();
         lblTituloTicket = new javax.swing.JLabel();
         txtTitulo = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
-        lblVentana = new javax.swing.JLabel();
+        btnCancelar = new javax.swing.JButton();
         lblRollback = new javax.swing.JLabel();
         scrRollback = new javax.swing.JScrollPane();
         txaRollback = new javax.swing.JTextArea();
         lblRiesgo = new javax.swing.JLabel();
         cmbRiesgo = new javax.swing.JComboBox<>();
+        lblVentana1 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lbl = new javax.swing.JLabel();
+        lbl1 = new javax.swing.JLabel();
+        txtFechaMantenimiento = new javax.swing.JTextField();
+        txtHoraMantenimiento = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -170,7 +190,7 @@ public class TicketCambio extends javax.swing.JFrame {
         txaDescripcion3.setWrapStyleWord(true);
         scrDescripcion3.setViewportView(txaDescripcion3);
 
-        pnlDatos3.add(scrDescripcion3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 260, 580, 90));
+        pnlDatos3.add(scrDescripcion3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 270, 590, 90));
 
         lblPrioridad3.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblPrioridad3.setForeground(new java.awt.Color(38, 49, 68));
@@ -188,7 +208,7 @@ public class TicketCambio extends javax.swing.JFrame {
         btnCrear3.setForeground(new java.awt.Color(193, 204, 222));
         btnCrear3.setText("Crear ticket");
         btnCrear3.setToolTipText("Registrar un nuevo requerimiento");
-        pnlDatos3.add(btnCrear3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 460, 160, 50));
+        pnlDatos3.add(btnCrear3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 520, 160, 40));
 
         jPanel4.setBackground(new java.awt.Color(108, 128, 150));
 
@@ -226,10 +246,12 @@ public class TicketCambio extends javax.swing.JFrame {
         lblCodigo.setText("Código :");
 
         txtFechaActual.setBackground(new java.awt.Color(223, 228, 238));
+        txtFechaActual.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtFechaActual.setForeground(new java.awt.Color(223, 228, 238));
         txtFechaActual.setText("-");
 
         txtCodigo.setBackground(new java.awt.Color(223, 228, 238));
+        txtCodigo.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtCodigo.setForeground(new java.awt.Color(223, 228, 238));
         txtCodigo.setText("-");
 
@@ -265,7 +287,7 @@ public class TicketCambio extends javax.swing.JFrame {
         lblDescripcion1.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblDescripcion1.setForeground(new java.awt.Color(38, 49, 68));
         lblDescripcion1.setText("Descripción del cambio");
-        pnlDatos3.add(lblDescripcion1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 230, 170, 20));
+        pnlDatos3.add(lblDescripcion1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 240, 170, 20));
 
         lblTituloTicket.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblTituloTicket.setForeground(new java.awt.Color(38, 49, 68));
@@ -277,23 +299,18 @@ public class TicketCambio extends javax.swing.JFrame {
         txtTitulo.setForeground(new java.awt.Color(11, 19, 32));
         pnlDatos3.add(txtTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 110, 530, 30));
 
-        jButton1.setBackground(new java.awt.Color(223, 228, 238));
-        jButton1.setFont(new java.awt.Font("Dialog", 0, 15)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(36, 41, 46));
-        jButton1.setText("Cancelar");
-        jButton1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        pnlDatos3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 480, 100, 30));
-
-        lblVentana.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
-        lblVentana.setForeground(new java.awt.Color(38, 49, 68));
-        lblVentana.setText("Ventana de mantenimiento propuesta:");
-        pnlDatos3.add(lblVentana, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 190, 280, 30));
+        btnCancelar.setBackground(new java.awt.Color(223, 228, 238));
+        btnCancelar.setFont(new java.awt.Font("Dialog", 0, 15)); // NOI18N
+        btnCancelar.setForeground(new java.awt.Color(36, 41, 46));
+        btnCancelar.setText("Cancelar");
+        btnCancelar.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
+        pnlDatos3.add(btnCancelar, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 530, 100, 30));
 
         lblRollback.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblRollback.setForeground(new java.awt.Color(38, 49, 68));
         lblRollback.setText("Plan de rollback (como revertir si falla)");
-        pnlDatos3.add(lblRollback, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 360, 290, 20));
+        pnlDatos3.add(lblRollback, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 370, 290, 20));
 
         txaRollback.setBackground(new java.awt.Color(223, 228, 238));
         txaRollback.setColumns(20);
@@ -304,7 +321,7 @@ public class TicketCambio extends javax.swing.JFrame {
         txaRollback.setWrapStyleWord(true);
         scrRollback.setViewportView(txaRollback);
 
-        pnlDatos3.add(scrRollback, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 390, 580, 60));
+        pnlDatos3.add(scrRollback, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 400, 590, 110));
 
         lblRiesgo.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
         lblRiesgo.setForeground(new java.awt.Color(38, 49, 68));
@@ -317,9 +334,31 @@ public class TicketCambio extends javax.swing.JFrame {
         cmbRiesgo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "BAJO", "MEDIO", "ALTO" }));
         pnlDatos3.add(cmbRiesgo, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 150, 110, 30));
 
+        lblVentana1.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lblVentana1.setForeground(new java.awt.Color(38, 49, 68));
+        lblVentana1.setText("Ventana de mantenimiento propuesta");
+        pnlDatos3.add(lblVentana1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 190, 280, 40));
+
         jPanel1.setBackground(new java.awt.Color(108, 128, 150));
 
-        jLabel1.setText("----");
+        lbl.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lbl.setForeground(new java.awt.Color(223, 228, 238));
+        lbl.setText("Fecha:");
+
+        lbl1.setFont(new java.awt.Font("Dialog", 1, 14)); // NOI18N
+        lbl1.setForeground(new java.awt.Color(223, 228, 238));
+        lbl1.setText("Hora:");
+
+        txtFechaMantenimiento.setBackground(new java.awt.Color(223, 228, 238));
+        txtFechaMantenimiento.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
+        txtFechaMantenimiento.setForeground(new java.awt.Color(36, 41, 46));
+        txtFechaMantenimiento.setToolTipText("dd/mm/yyyy");
+
+        txtHoraMantenimiento.setBackground(new java.awt.Color(223, 228, 238));
+        txtHoraMantenimiento.setFont(new java.awt.Font("Dialog", 0, 13)); // NOI18N
+        txtHoraMantenimiento.setForeground(new java.awt.Color(36, 41, 46));
+        txtHoraMantenimiento.setToolTipText("12:00");
+        txtHoraMantenimiento.addActionListener(this::txtHoraMantenimientoActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -327,18 +366,31 @@ public class TicketCambio extends javax.swing.JFrame {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel1)
-                .addContainerGap(278, Short.MAX_VALUE))
+                .addComponent(lbl, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtFechaMantenimiento, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lbl1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtHoraMantenimiento, javax.swing.GroupLayout.DEFAULT_SIZE, 83, Short.MAX_VALUE)
+                .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lbl, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lbl1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtFechaMantenimiento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel1)
-                .addContainerGap())
+                .addComponent(txtHoraMantenimiento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        pnlDatos3.add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 190, 300, 30));
+        pnlDatos3.add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 190, 300, -1));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -348,26 +400,31 @@ public class TicketCambio extends javax.swing.JFrame {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlDatos3, javax.swing.GroupLayout.DEFAULT_SIZE, 520, Short.MAX_VALUE)
+            .addComponent(pnlDatos3, javax.swing.GroupLayout.DEFAULT_SIZE, 575, Short.MAX_VALUE)
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCancelarActionPerformed
+
+    private void txtHoraMantenimientoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtHoraMantenimientoActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_txtHoraMantenimientoActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancelar;
     private javax.swing.JButton btnCrear3;
     private javax.swing.JComboBox<String> cmbPrioridad3;
     private javax.swing.JComboBox<String> cmbRiesgo;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
+    private javax.swing.JLabel lbl;
+    private javax.swing.JLabel lbl1;
     private javax.swing.JLabel lblCodigo;
     private javax.swing.JLabel lblDescripcion1;
     private javax.swing.JLabel lblFecha;
@@ -375,7 +432,7 @@ public class TicketCambio extends javax.swing.JFrame {
     private javax.swing.JLabel lblRiesgo;
     private javax.swing.JLabel lblRollback;
     private javax.swing.JLabel lblTituloTicket;
-    private javax.swing.JLabel lblVentana;
+    private javax.swing.JLabel lblVentana1;
     private javax.swing.JPanel pnlDatos3;
     private javax.swing.JScrollPane scrDescripcion3;
     private javax.swing.JScrollPane scrRollback;
@@ -383,6 +440,8 @@ public class TicketCambio extends javax.swing.JFrame {
     private javax.swing.JTextArea txaRollback;
     private javax.swing.JLabel txtCodigo;
     private javax.swing.JLabel txtFechaActual;
+    private javax.swing.JTextField txtFechaMantenimiento;
+    private javax.swing.JTextField txtHoraMantenimiento;
     private javax.swing.JTextField txtTitulo;
     // End of variables declaration//GEN-END:variables
 }

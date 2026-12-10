@@ -147,8 +147,11 @@ public class GestorSistema {
         if (ticket.getIdTecnico() != null && !ticket.getIdTecnico().isEmpty()) {
             return false;
         }
-        ticket.setIdTecnico(tecnico.getId());
+        // Primero el cambio de estado: si la regla del tipo lo rechaza (por ejemplo, solicitud
+        // de servicio sin aprobación de jefatura) lanza IllegalStateException y el ticket
+        // no queda asignado a medias
         ticket.cambiarEstado(EstadoTicket.EN_PROCESO);
+        ticket.setIdTecnico(tecnico.getId());
         tecnico.incrementarCarga();
         // Retirar el ticket de la cola de pendientes.
         colaAtencion.remove(ticket);
@@ -205,6 +208,23 @@ public class GestorSistema {
     //  Busca un ticket por su código
     public TicketSoporte buscarTicket(String codigo) {
         return tickets.buscarPorId(codigo);
+    }
+
+    // Elimina un ticket y lo retira de la cola de atención.
+    public boolean eliminarTicket(String codigo, String autor) {
+        TicketSoporte ticket = tickets.buscarPorId(codigo);
+        if (ticket == null) {
+            return false;
+        }
+        // Retirar el ticket de la cola de atención.
+        colaAtencion.remove(ticket);
+        // Eliminarlo del repositorio.
+        boolean eliminado = tickets.eliminar(codigo);
+        if (eliminado) {
+            registrarEvento(
+                    codigo, autor, "ELIMINACION_TICKET","Se eliminó el ticket: " + ticket.getTitulo());
+        }
+        return eliminado;
     }
 
     // Busca una persona por su identificador

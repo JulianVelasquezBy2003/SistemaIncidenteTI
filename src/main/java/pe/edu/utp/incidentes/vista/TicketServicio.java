@@ -123,6 +123,7 @@ public class TicketServicio extends javax.swing.JFrame {
         txtJefeAprobador = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setResizable(false);
 
         pnlDatos3.setBackground(new java.awt.Color(193, 204, 222));
         pnlDatos3.setBorder(javax.swing.BorderFactory.createTitledBorder("Datos del requerimiento"));
@@ -193,10 +194,12 @@ public class TicketServicio extends javax.swing.JFrame {
         lblCodigo.setText("Código :");
 
         txtFechaActual.setBackground(new java.awt.Color(223, 228, 238));
+        txtFechaActual.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtFechaActual.setForeground(new java.awt.Color(223, 228, 238));
         txtFechaActual.setText("-");
 
         txtCodigo.setBackground(new java.awt.Color(223, 228, 238));
+        txtCodigo.setFont(new java.awt.Font("Dialog", 0, 14)); // NOI18N
         txtCodigo.setForeground(new java.awt.Color(223, 228, 238));
         txtCodigo.setText("-");
 
